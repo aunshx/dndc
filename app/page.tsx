@@ -120,8 +120,13 @@ export default function Page() {
           <div className='flex items-center gap-2.5'>
             <BrandMark />
             <div className='leading-tight'>
-              <div className='text-sm font-bold text-slate-900'>
-                DNDC Studio
+              <div className='flex items-center gap-1.5'>
+                <span className='text-sm font-bold text-slate-900'>
+                  DNDC Studio
+                </span>
+                <span className='rounded-full bg-emerald-100 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-emerald-700'>
+                  Beta
+                </span>
               </div>
               <div className='text-[11px] text-slate-500'>
                 v9.5 .dnd generator
