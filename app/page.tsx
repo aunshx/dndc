@@ -147,7 +147,7 @@ export default function Page() {
             <ScenarioForm config={config} update={update} />
           </section>
 
-          <section className='flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1'>
+          <section className='flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:h-[calc(100dvh-6rem)] lg:overflow-hidden'>
             <div className='mb-3 flex items-center justify-between'>
               <span className='eyebrow'>
                 <StepBadge n={2} />
@@ -218,7 +218,7 @@ export default function Page() {
               </button>
             </div>
 
-            <div className='h-[520px]'>
+            <div className='h-[520px] lg:h-auto lg:min-h-0 lg:flex-1'>
               <PreviewPane
                 filename={preview.filename}
                 dndContent={preview.content}
