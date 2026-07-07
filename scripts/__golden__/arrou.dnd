@@ -1,0 +1,204 @@
+Input_Parameters:
+----------------------------------------
+Site_data: Arrou9899
+Simulated_Year: 2
+Latitude: 48.100
+Daily_Record: 1
+----------------------------------------
+Climate_data:
+Climate_Data_Type: 1
+NO3NH4_in_Rainfall 1.0000
+NO3_of_Atmosphere 0.0600
+BaseCO2_of_Atmosphere 350.0000
+Climate_file_count= 2
+1 C:\DNDC\N2O\Arrou\Climate\Arrou_1998.txt
+2 C:\DNDC\N2O\Arrou\Climate\Arrou_1999.txt
+Climate_file_mode 0
+CO2_increase_rate 0.000000
+----------------------------------------
+Soil_data:
+Soil_Texture 4
+Landuse_Type 1
+Density 1.29000
+Soil_pH 6.40000
+SOC_at_Surface 0.00960
+Clay_fraction 0.13700
+BypassFlow 0.00000
+Litter_SOC 0.01000
+Humads_SOC 0.04800
+Humus_SOC 0.94200
+Soil_NO3(-)(mgN/kg) 0.59875
+Soil_NH4(+)(mgN/kg) 0.05988
+Moisture 0.30000
+Temperature 7.45000
+Field_capacity 0.400000
+Wilting_point 0.200000
+Hydro_conductivity 0.025920
+Soil_porosity 0.485000
+SOC_profile_A 0.200000
+SOC_profile_B 2.000000
+DC_litter_factor 1.000000
+DC_humads_factor 1.000000
+DC_humus_factor 1.000000
+Humad_CN 10.000000
+Humus_CN 10.000000
+Soil_PassiveC 0.000000
+Soil_microbial_index 1.000000
+Highest_WT_depth 9.990000
+Depth_WRL_m 9.990000
+Slope 0.000000
+Salinity 0.000000
+SCS_curve_use 0
+----------------------------------------
+Crop_data:
+Rotation_Number= 1
+Rotation_ID= 1
+Totalyear= 2
+Years_Of_A_Cycle= 2
+YearID_of_a_cycle= 1
+Crop_total_Number= 2
+Crop_ID= 1
+Crop_Type= 25
+Plant_time= 1 1
+Harvest_time= 6 1
+Year_of_harvest= 1
+Ground_Residue= 1.000000
+Yield= 2400.000000
+Leaf_fraction= 0.100000
+Leaf_CN= 46.000000
+Psn_efficiency= 0.000000
+Psn_maximum= 0.000000
+Initial_biomass= 0.000000
+Cover_crop= 0
+Perennial_crop= 0
+Grain_fraction= 0.490000
+Shoot_fraction= 0.320000
+Root_fraction= 0.090000
+Grain_CN= 45.000000
+Stem_CN= 85.000000
+Root_CN= 75.000000
+TDD= 3200.000000
+Water_requirement= 508.000000
+Optimum_temp= 22.000000
+N_fixation= 1.200000
+Vascularity= 1.000000
+Crop_ID= 2
+Crop_Type= 2
+Plant_time= 10 21
+Harvest_time= 7 12
+Year_of_harvest= 2
+Ground_Residue= 0.500000
+Yield= 3500.000000
+Leaf_fraction= 0.100000
+Leaf_CN= 46.000000
+Psn_efficiency= 0.000000
+Psn_maximum= 0.000000
+Initial_biomass= 0.000000
+Cover_crop= 0
+Perennial_crop= 0
+Grain_fraction= 0.490000
+Shoot_fraction= 0.320000
+Root_fraction= 0.090000
+Grain_CN= 45.000000
+Stem_CN= 85.000000
+Root_CN= 75.000000
+TDD= 3200.000000
+Water_requirement= 508.000000
+Optimum_temp= 22.000000
+N_fixation= 1.200000
+Vascularity= 1.000000
+Tillage_number= 1
+Tillage_ID= 1
+Month/Day/method= 6 2 5
+Fertil_number= 1
+fertilization_ID= 1
+Month/Day/method= 1 1 0
+Depth= 0.200000
+Nitrate= 0.000000
+AmmBic= 0.000000
+Urea= 0.000000
+Anh= 0.000000
+NH4NO3= 90.000000
+NH42SO4= 0.000000
+NH4HPO4= 0.000000
+Release_rate= 1.000000
+Inhibitor_efficiency= 0.000000
+Inhibitor_duration= 0.000000
+FertilizationOption= 0
+Manure_number= 0
+Plastic_film= 0
+Ventilation= 0
+Flood_number= 0
+Leak_type= 1
+Water_control= 0
+Leak_rate= 0.000000
+Water_gather= 1.000000
+WT_file= None0.000000
+Empirical_parameters= 0.0 0.0 0.0 0.0 0.0 0.0
+Irrigation_number= 0
+Irrigation_type= 0
+Irrigation_Index= 0.000000
+Grazing_number= 0
+Cut_number= 0
+YearID_of_a_cycle= 2
+Crop_total_Number= 0
+Tillage_number= 1
+Tillage_ID= 1
+Month/Day/method= 7 13 5
+Fertil_number= 3
+fertilization_ID= 1
+Month/Day/method= 2 6 0
+Depth= 0.200000
+Nitrate= 0.000000
+AmmBic= 0.000000
+Urea= 0.000000
+Anh= 0.000000
+NH4NO3= 58.000000
+NH42SO4= 0.000000
+NH4HPO4= 0.000000
+Release_rate= 1.000000
+Inhibitor_efficiency= 0.000000
+Inhibitor_duration= 0.000000
+fertilization_ID= 2
+Month/Day/method= 3 12 0
+Depth= 0.200000
+Nitrate= 0.000000
+AmmBic= 0.000000
+Urea= 42.000000
+Anh= 0.000000
+NH4NO3= 41.000000
+NH42SO4= 0.000000
+NH4HPO4= 0.000000
+Release_rate= 1.000000
+Inhibitor_efficiency= 0.000000
+Inhibitor_duration= 0.000000
+fertilization_ID= 3
+Month/Day/method= 3 27 0
+Depth= 0.200000
+Nitrate= 0.000000
+AmmBic= 0.000000
+Urea= 20.000000
+Anh= 0.000000
+NH4NO3= 20.000000
+NH42SO4= 0.000000
+NH4HPO4= 0.000000
+Release_rate= 1.000000
+Inhibitor_efficiency= 0.000000
+Inhibitor_duration= 0.000000
+FertilizationOption= 0
+Manure_number= 0
+Plastic_film= 0
+Ventilation= 0
+Flood_number= 0
+Leak_type= 1
+Water_control= 0
+Leak_rate= 0.000000
+Water_gather= 1.000000
+WT_file= None0.000000
+Empirical_parameters= 0.0 0.0 0.0 0.0 0.0 0.0
+Irrigation_number= 0
+Irrigation_type= 0
+Irrigation_Index= 0.000000
+Grazing_number= 0
+Cut_number= 0
+Crop_model_approach 0

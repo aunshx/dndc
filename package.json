@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "check:dnd": "tsx scripts/check-arrou.ts"
+    "check:dnd": "tsx scripts/check-arrou.ts",
+    "check:sections": "tsx scripts/check-sections.ts",
+    "check": "tsx scripts/check-arrou.ts && tsx scripts/check-sections.ts"
   },
   "dependencies": {
     "file-saver": "^2.0.5",
