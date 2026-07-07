@@ -172,87 +172,89 @@ export default function Page() {
             <ScenarioForm config={config} update={update} />
           </section>
 
-          <section className='flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:h-[calc(100dvh-6rem)] lg:overflow-hidden'>
-            <div className='mb-3 flex items-center justify-between'>
-              <span className='eyebrow'>
-                <StepBadge n={2} />
-                Sweep &amp; output
-              </span>
-            </div>
-
-            <div className='card p-5'>
-              <SweepPanel
-                axes={axes}
-                onChange={setAxes}
-                batchBasePath={batchBasePath}
-                onBatchBasePathChange={setBatchBasePath}
-                fileCount={fileCount}
-              />
-            </div>
-
-            {!result.ok ? (
-              <div className='flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700'>
-                <WarnIcon />
-                <span>{result.message}</span>
+          <section className='flex flex-col gap-3 lg:sticky lg:top-20 lg:self-start lg:h-[calc(100dvh-6rem)] lg:overflow-hidden'>
+            <div className='flex flex-col gap-3 lg:min-h-0 lg:shrink lg:overflow-y-auto'>
+              <div className='flex items-center justify-between'>
+                <span className='eyebrow'>
+                  <StepBadge n={2} />
+                  Sweep &amp; output
+                </span>
               </div>
-            ) : null}
-            {error ? (
-              <div className='flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700'>
-                <WarnIcon />
-                <span>{error}</span>
-              </div>
-            ) : null}
 
-            <div className='card flex items-center justify-between gap-4 p-4'>
-              <div className='min-w-0'>
-                <div className='text-sm font-semibold text-slate-800'>
-                  Ready to export
+              <div className='card p-5'>
+                <SweepPanel
+                  axes={axes}
+                  onChange={setAxes}
+                  batchBasePath={batchBasePath}
+                  onBatchBasePathChange={setBatchBasePath}
+                  fileCount={fileCount}
+                />
+              </div>
+
+              {!result.ok ? (
+                <div className='flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700'>
+                  <WarnIcon />
+                  <span>{result.message}</span>
                 </div>
-                <div className='text-xs text-slate-500'>
-                  {fileCount} .dnd file{fileCount === 1 ? "" : "s"} plus{" "}
-                  <code className='text-slate-600'>dndc_batch_list.txt</code>
-                  {fertigationFiles.length > 0
-                    ? ` and ${fertigationFiles.length} fertigation file${fertigationFiles.length === 1 ? "" : "s"}`
-                    : ""}
-                  , bundled as a zip.
+              ) : null}
+              {error ? (
+                <div className='flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700'>
+                  <WarnIcon />
+                  <span>{error}</span>
                 </div>
-                {fertigationFiles.length > 0 ? (
-                  <div className='mt-1 text-[11px] text-amber-700'>
-                    Place the fertigation file(s) at the same Windows path your
-                    .dnd references, or DNDC will not find them.
+              ) : null}
+
+              <div className='card flex items-center justify-between gap-4 p-4'>
+                <div className='min-w-0'>
+                  <div className='text-sm font-semibold text-slate-800'>
+                    Ready to export
                   </div>
-                ) : null}
+                  <div className='text-xs text-slate-500'>
+                    {fileCount} .dnd file{fileCount === 1 ? "" : "s"} plus{" "}
+                    <code className='text-slate-600'>dndc_batch_list.txt</code>
+                    {fertigationFiles.length > 0
+                      ? ` and ${fertigationFiles.length} fertigation file${fertigationFiles.length === 1 ? "" : "s"}`
+                      : ""}
+                    , bundled as a zip.
+                  </div>
+                  {fertigationFiles.length > 0 ? (
+                    <div className='mt-1 text-[11px] text-amber-700'>
+                      Place the fertigation file(s) at the same Windows path your
+                      .dnd references, or DNDC will not find them.
+                    </div>
+                  ) : null}
+                </div>
+                <button
+                  type='button'
+                  className='btn-primary shrink-0'
+                  onClick={onDownload}
+                  disabled={!result.ok || busy}
+                >
+                  {busy ? (
+                    <>
+                      <Spinner />
+                      Building zip
+                    </>
+                  ) : (
+                    <>
+                      <DownloadIcon />
+                      Download zip
+                    </>
+                  )}
+                </button>
               </div>
-              <button
-                type='button'
-                className='btn-primary shrink-0'
-                onClick={onDownload}
-                disabled={!result.ok || busy}
-              >
-                {busy ? (
-                  <>
-                    <Spinner />
-                    Building zip
-                  </>
-                ) : (
-                  <>
-                    <DownloadIcon />
-                    Download zip
-                  </>
-                )}
-              </button>
+
+              <div className='flex flex-wrap items-center gap-2 text-[11px] text-slate-500'>
+                <span className='rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600'>
+                  {structure.years} year{structure.years === 1 ? "" : "s"} ·{" "}
+                  {structure.crops} crop{structure.crops === 1 ? "" : "s"} ·{" "}
+                  {fileCount} file{fileCount === 1 ? "" : "s"}
+                </span>
+                <span>All years &amp; crops live in one file; scroll to see each.</span>
+              </div>
             </div>
 
-            <div className='flex flex-wrap items-center gap-2 text-[11px] text-slate-500'>
-              <span className='rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600'>
-                {structure.years} year{structure.years === 1 ? "" : "s"} ·{" "}
-                {structure.crops} crop{structure.crops === 1 ? "" : "s"} ·{" "}
-                {fileCount} file{fileCount === 1 ? "" : "s"}
-              </span>
-              <span>Years &amp; crops are all in one file — scroll to see each.</span>
-            </div>
-
-            <div className='h-[640px] lg:h-auto lg:min-h-[55vh] lg:flex-1'>
+            <div className='h-[640px] lg:h-auto lg:min-h-[52vh] lg:flex-1'>
               <PreviewPane
                 filename={preview.filename}
                 dndContent={preview.content}
