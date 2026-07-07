@@ -7,32 +7,66 @@
 }
 
 body {
-  @apply bg-slate-100 text-slate-900 antialiased;
+  @apply text-slate-900 antialiased;
+  background-color: #f6f8f9;
+  background-image:
+    radial-gradient(60rem 60rem at 110% -10%, rgba(16, 185, 129, 0.10), transparent 55%),
+    radial-gradient(50rem 50rem at -10% 0%, rgba(59, 130, 246, 0.08), transparent 50%);
+  background-attachment: fixed;
 }
 
-/* Consistent form control styling shared across the scenario form. */
+/* Shared building blocks used across the scenario form and panels. */
 @layer components {
   .field-label {
     @apply block text-xs font-medium text-slate-600 mb-1;
   }
   .field-input {
-    @apply w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm
-      shadow-sm outline-none transition
-      focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20
-      disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400;
+    @apply w-full rounded-lg border border-slate-300/80 bg-white px-3 py-1.5 text-sm
+      text-slate-800 shadow-sm outline-none transition
+      placeholder:text-slate-400
+      hover:border-slate-400/80
+      focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15
+      disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100/70 disabled:text-slate-400 disabled:shadow-none;
   }
+  select.field-input {
+    @apply cursor-pointer appearance-none bg-[length:1.1rem] bg-[right_0.5rem_center] bg-no-repeat pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-2
-      text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2
+      text-sm font-semibold transition
+      focus:outline-none focus-visible:ring-4
+      disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-emerald-600 text-white hover:bg-emerald-700
-      focus:ring-2 focus:ring-emerald-500/40;
+    @apply btn text-white shadow-lg shadow-emerald-600/20
+      focus-visible:ring-emerald-500/30;
+    background-image: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #0ea472 0%, #047857 100%);
   }
   .btn-ghost {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply btn border border-slate-300/80 bg-white text-slate-700 shadow-sm
+      hover:border-slate-400 hover:bg-slate-50
+      focus-visible:ring-slate-300/40;
   }
+
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-slate-200/70 bg-white
+      shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.12)];
+  }
+
+  /* Small pill used for status / metadata. */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1
+      text-xs font-medium;
+  }
+
+  /* Uppercase eyebrow above each major column. */
+  .eyebrow {
+    @apply flex items-center gap-2 text-[11px] font-semibold uppercase
+      tracking-[0.14em] text-slate-500;
   }
 }

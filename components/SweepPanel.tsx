@@ -80,7 +80,7 @@ export function SweepPanel({
 
       {axes.length === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
-          No axes yet — the zip will contain a single base <code>.dnd</code>{" "}
+          No axes yet. The zip will contain a single base <code>.dnd</code>{" "}
           file. Add an axis to sweep.
         </div>
       ) : (
@@ -144,7 +144,7 @@ export function SweepPanel({
 
                 <div className="mt-2">
                   <label className="field-label">
-                    Values{def?.unit ? ` (${def.unit})` : ""} — comma or space
+                    Values{def?.unit ? ` (${def.unit})` : ""}, comma or space
                     separated
                   </label>
                   <input
@@ -174,19 +174,38 @@ export function SweepPanel({
 
       {/* File count + warning */}
       <div
-        className={`rounded-lg border px-3 py-2 text-sm ${
+        className={`rounded-xl border p-3.5 ${
           overLimit
-            ? "border-amber-300 bg-amber-50 text-amber-800"
-            : "border-slate-200 bg-white text-slate-700"
+            ? "border-amber-300 bg-amber-50"
+            : "border-emerald-200 bg-emerald-50/60"
         }`}
       >
         <div className="flex items-center justify-between">
-          <span>Files to generate</span>
-          <span className="font-mono font-semibold">{fileCount}</span>
+          <div>
+            <div
+              className={`text-xs font-medium ${
+                overLimit ? "text-amber-700" : "text-emerald-700"
+              }`}
+            >
+              Files to generate
+            </div>
+            <div className="text-[11px] text-slate-500">
+              {axes.length === 0
+                ? "Base scenario only"
+                : `${axes.length} axis${axes.length === 1 ? "" : "es"}, Cartesian product`}
+            </div>
+          </div>
+          <span
+            className={`font-mono text-2xl font-bold tabular-nums ${
+              overLimit ? "text-amber-700" : "text-emerald-700"
+            }`}
+          >
+            {fileCount}
+          </span>
         </div>
         {overLimit ? (
-          <p className="mt-1 text-xs">
-            ⚠ That&apos;s more than 50 files — DNDC batch runs can be slow and
+          <p className="mt-2 text-xs text-amber-800">
+            ⚠ That&apos;s more than 50 files. DNDC batch runs can be slow and
             the zip large. Consider trimming a value list.
           </p>
         ) : null}

@@ -9,27 +9,27 @@ import type { ScenarioConfig } from "@/lib/dndc/types";
 export type ConfigUpdater = (fn: (draft: ScenarioConfig) => void) => void;
 
 const LANDUSE_OPTIONS = [
-  { value: 1, label: "1 — Upland cropland" },
-  { value: 2, label: "2 — Rice paddy" },
-  { value: 3, label: "3 — Grassland" },
-  { value: 4, label: "4 — Forest" },
-  { value: 5, label: "5 — Wetland" },
+  { value: 1, label: "1 · Upland cropland" },
+  { value: 2, label: "2 · Rice paddy" },
+  { value: 3, label: "3 · Grassland" },
+  { value: 4, label: "4 · Forest" },
+  { value: 5, label: "5 · Wetland" },
 ];
 
 const TILLAGE_OPTIONS = [
-  { value: 1, label: "1 — Shallow (≤10 cm)" },
-  { value: 2, label: "2 — Moderate (~15 cm)" },
-  { value: 3, label: "3 — Medium (~20 cm)" },
-  { value: 4, label: "4 — Deep (~25 cm)" },
-  { value: 5, label: "5 — Plowing (≥30 cm)" },
+  { value: 1, label: "1 · Shallow (≤10 cm)" },
+  { value: 2, label: "2 · Moderate (~15 cm)" },
+  { value: 3, label: "3 · Medium (~20 cm)" },
+  { value: 4, label: "4 · Deep (~25 cm)" },
+  { value: 5, label: "5 · Plowing (≥30 cm)" },
 ];
 
 const IRRIGATION_TYPE_OPTIONS = [
-  { value: 0, label: "0 — None" },
-  { value: 1, label: "1 — Flooding" },
-  { value: 2, label: "2 — Sprinkler" },
-  { value: 3, label: "3 — Furrow" },
-  { value: 4, label: "4 — Drip" },
+  { value: 0, label: "0 · None" },
+  { value: 1, label: "1 · Flooding" },
+  { value: 2, label: "2 · Sprinkler" },
+  { value: 3, label: "3 · Furrow" },
+  { value: 4, label: "4 · Drip" },
 ];
 
 export function ScenarioForm({
@@ -76,8 +76,8 @@ export function ScenarioForm({
               label="Daily record"
               value={config.dailyRecord}
               options={[
-                { value: 0, label: "0 — Off" },
-                { value: 1, label: "1 — On" },
+                { value: 0, label: "0 · Off" },
+                { value: 1, label: "1 · On" },
               ]}
               onChange={(v) => update((d) => void (d.dailyRecord = Number(v)))}
             />
@@ -142,14 +142,14 @@ export function ScenarioForm({
         title="Soil"
         subtitle="Texture preset drives coupled hydraulic fields"
       >
-        <SubSection title="Texture (coupling — auto-fills clay, FC, WP, porosity, conductivity)">
+        <SubSection title="Texture (coupling: auto-fills clay, FC, WP, porosity, conductivity)">
           <FieldGrid>
             <SelectField
               label="Soil texture"
               value={config.soil.texture}
               options={SOIL_TEXTURE_PRESETS.map((p) => ({
                 value: p.code,
-                label: `${p.code} — ${p.name}`,
+                label: `${p.code} · ${p.name}`,
               }))}
               onChange={(v) =>
                 update((d) => {
@@ -174,7 +174,7 @@ export function ScenarioForm({
             />
           </FieldGrid>
           <p className="mt-2 text-xs text-slate-500">
-            Coupled fields below are read-only — change the texture to update
+            Coupled fields below are read-only. Change the texture to update
             them together.
           </p>
           <div className="mt-2">
@@ -258,14 +258,14 @@ export function ScenarioForm({
         title="Crop"
         subtitle="Type preset loads physiology; timing/yield editable"
       >
-        <SubSection title="Type (coupling — loads default physiology block)">
+        <SubSection title="Type (coupling: loads default physiology block)">
           <FieldGrid>
             <SelectField
               label="Crop type"
               value={crop0.cropType}
               options={CROP_PRESETS.map((p) => ({
                 value: p.code,
-                label: `${p.code} — ${p.name}`,
+                label: `${p.code} · ${p.name}`,
               }))}
               onChange={(v) =>
                 update((d) => {
