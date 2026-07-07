@@ -44,7 +44,7 @@ export function PreviewPane({
           </div>
           <div className="flex gap-1">
             <TabButton active={tab === "dnd"} onClick={() => setTab("dnd")}>
-              .dnd preview
+              preview
             </TabButton>
             <TabButton active={tab === "batch"} onClick={() => setTab("batch")}>
               batch-list
