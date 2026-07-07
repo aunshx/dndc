@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Accordion, SubSection } from "./Accordion";
 import { FieldGrid, NumberField, SelectField, TextField } from "./Field";
 import { ManagementEditor, type YearUpdater } from "./manage/ManagementEditor";
-import { YearCropSelector } from "./manage/YearCropSelector";
+import { RotationControls } from "./manage/RotationControls";
 import { applySoilTexture, SOIL_TEXTURE_PRESETS } from "@/lib/dndc/soilPresets";
 import {
   applyCropPreset,
@@ -39,9 +39,16 @@ export function ScenarioForm({
   // dangling index.
   const [yearIdxRaw, setYearIdx] = useState(0);
   const [cropIdxRaw, setCropIdx] = useState(0);
+  // Advanced mode reveals multi-crop years and a repeating rotation whose length
+  // differs from the run length. Simple mode keeps one crop per year and cycle
+  // years == simulated years.
+  const [advanced, setAdvanced] = useState(false);
   const yearIdx = Math.min(yearIdxRaw, years.length - 1);
   const year = years[yearIdx];
-  const cropIdx = Math.min(cropIdxRaw, Math.max(year.crops.length - 1, 0));
+  // In simple mode there is exactly one crop per year, so always edit crop 0.
+  const cropIdx = advanced
+    ? Math.min(cropIdxRaw, Math.max(year.crops.length - 1, 0))
+    : 0;
   const crop: Crop | undefined = year.crops[cropIdx];
 
   // Management edits target the selected cycle year.
@@ -54,6 +61,29 @@ export function ScenarioForm({
       const c = d.rotations[0].years[yearIdx].crops[cropIdx];
       if (c) fn(c);
     });
+
+  // Simple mode: one number drives everything. Resize the rotation to exactly N
+  // years (each new year gets one crop) and keep Simulated_Year in lockstep, so
+  // the user never sees the cycle-vs-run distinction.
+  const setYearsSimple = (n: number) => {
+    const target = Math.max(1, Math.floor(n) || 1);
+    update((d) => {
+      const rot = d.rotations[0];
+      d.simulatedYears = target;
+      while (rot.years.length < target) {
+        const y = newCycleYear(rot.years.length + 1);
+        y.crops = [newCrop(1)];
+        rot.years.push(y);
+      }
+      while (rot.years.length > target) rot.years.pop();
+      rot.years.forEach((y, i) => (y.yearId = i + 1));
+      rot.totalYears = rot.years.length;
+    });
+  };
+
+  // Advanced mode: run length is independent of the rotation cycle length.
+  const setSimulatedYears = (n: number) =>
+    update((d) => void (d.simulatedYears = Math.max(1, Math.floor(n) || 1)));
 
   // Re-sequence yearId / cropId to 1..N so ids stay contiguous (counts are
   // derived from array length regardless).
@@ -104,13 +134,6 @@ export function ScenarioForm({
               hint="°"
               value={config.latitude}
               onChange={(v) => update((d) => void (d.latitude = v))}
-            />
-            <NumberField
-              label="Simulated years"
-              value={config.simulatedYears}
-              min={1}
-              step={1}
-              onChange={(v) => update((d) => void (d.simulatedYears = v))}
             />
             <SelectField
               label="Daily record"
@@ -292,7 +315,12 @@ export function ScenarioForm({
         </SubSection>
       </Accordion>
 
-      <YearCropSelector
+      <RotationControls
+        advanced={advanced}
+        onToggleAdvanced={() => setAdvanced((a) => !a)}
+        simulatedYears={config.simulatedYears}
+        onSetYearsSimple={setYearsSimple}
+        onSetSimulatedYears={setSimulatedYears}
         yearCount={years.length}
         yearIdx={yearIdx}
         onSelectYear={setYearIdx}
@@ -308,16 +336,16 @@ export function ScenarioForm({
       />
 
       <Accordion
-        title="Crop"
+        title={years.length > 1 ? `Crop · year ${yearIdx + 1}` : "Crop"}
         subtitle={
           crop
-            ? `Year ${yearIdx + 1}, crop ${cropIdx + 1} · type preset loads physiology`
-            : `Year ${yearIdx + 1} has no crops`
+            ? `${getCropPreset(crop.cropType)?.name ?? "Crop"} · pick the type, timing and yield`
+            : "Fallow year (no crop)"
         }
       >
         {crop ? (
           <>
-            <SubSection title="Type (coupling: loads default physiology block)">
+            <SubSection title="Crop type">
               <FieldGrid>
                 <SelectField
                   label="Crop type"
@@ -352,11 +380,15 @@ export function ScenarioForm({
             </SubSection>
           </>
         ) : (
-          <p className="text-xs text-slate-500">
-            This year has no crops. Use &ldquo;Add crop&rdquo; above to add one,
-            or leave it empty. A year may carry a full management block with
-            zero crops.
-          </p>
+          <div className="space-y-2">
+            <p className="text-xs text-slate-500">
+              This year grows nothing (fallow), but it still has a full
+              management block below.
+            </p>
+            <button type="button" className="btn-ghost" onClick={addCrop}>
+              Add a crop to this year
+            </button>
+          </div>
         )}
       </Accordion>
 
