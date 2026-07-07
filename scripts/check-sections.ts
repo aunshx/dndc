@@ -13,7 +13,11 @@
 // Run with:  npm run check:sections   (or npm run check for both suites)
 
 import { readFileSync } from "fs";
-import { serialize } from "../lib/dndc/serialize";
+import {
+  serialize,
+  serializeFertigationFile,
+  collectFertigationFiles,
+} from "../lib/dndc/serialize";
 import { arrouConfig } from "../lib/dndc/reference-arrou";
 import { defaultScenario } from "../lib/dndc/defaultScenario";
 import type { CycleYear, ScenarioConfig } from "../lib/dndc/types";
@@ -190,6 +194,38 @@ sectionTests.push(() => {
   check("emits Cut_part / Cut_fraction", has(cfg, "Cut_part= 2") && has(cfg, "Cut_fraction= 0.800000"));
   const plain = scenarioWithYear(() => {});
   check("plain year omits Grazing_ID / Cut_ID", !has(plain, "Grazing_ID=") && !has(plain, "Cut_ID="));
+});
+
+// --- Section 8: Fertigation file -------------------------------------------
+sectionTests.push(() => {
+  console.log("Section 8 (fertigation):");
+  const cfg = scenarioWithYear((yr) => {
+    yr.fertilizationOption = 2;
+    yr.fertilizations = [];
+    yr.fertigation = {
+      name: "strawberry_fertigation.txt",
+      rows: [
+        { julianDay: 100, water: 2, nitrate: 0, ammBic: 0, urea: 10, anh: 0, nh4no3: 5, nh42so4: 0, nh4hpo4: 0 },
+        { julianDay: 130, water: 2.5, nitrate: 0, ammBic: 0, urea: 8, anh: 0, nh4no3: 4, nh42so4: 0, nh4hpo4: 0 },
+      ],
+    };
+  });
+  check("emits FertilizationOption= 2", has(cfg, "FertilizationOption= 2"));
+  check("emits Fertigation_file reference", has(cfg, "Fertigation_file= strawberry_fertigation.txt"));
+  check("Fertil_number is 0 under fertigation", valueOf(cfg, "Fertil_number=") === "0");
+
+  const files = collectFertigationFiles(cfg);
+  check("collectFertigationFiles returns one file", files.length === 1 && files[0].filename === "strawberry_fertigation.txt");
+
+  const content = serializeFertigationFile(cfg.rotations[0].years[0].fertigation!);
+  const flines = content.split("\r\n");
+  check("fertigation line 1 is the file name", flines[0] === "strawberry_fertigation.txt");
+  check("fertigation row: day, water, then 7 fertilizer columns (9 tokens)",
+    flines[1].split(" ").length === 9);
+  check("fertigation row starts with Julian day 100", flines[1].startsWith("100 "));
+
+  // Arrou (option 0) references no fertigation file.
+  check("Arrou has no Fertigation_file line", !serialize(arrouConfig).includes("Fertigation_file="));
 });
 
 for (const t of sectionTests) t();

@@ -294,6 +294,30 @@ export interface CutEvent {
   cutFraction: number; // 0-1, default 0.8
 }
 
+// One row of a fertigation schedule file. Column order matches the manual:
+// Julian day, irrigated water (cm), then kg N/ha per fertilizer in the order
+// nitrate, ammonium bicarbonate, urea, anhydrous ammonia, ammonium nitrate,
+// ammonium sulfate, ammonium phosphate.
+export interface FertigationRow {
+  julianDay: number;
+  water: number; // irrigated water (cm)
+  nitrate: number;
+  ammBic: number;
+  urea: number;
+  anh: number;
+  nh4no3: number;
+  nh42so4: number;
+  nh4hpo4: number;
+}
+
+// A fertigation schedule file. `name` is the filename the .dnd references (must
+// match where the user places the file on their Windows machine). Used only
+// when a year's FertilizationOption = 2 (Fertigation).
+export interface FertigationFile {
+  name: string;
+  rows: FertigationRow[];
+}
+
 // Management lives at the YEAR level of a rotation cycle, NOT inside a crop.
 // A year can have zero crops and still carry a full management block.
 export interface CycleYear {
@@ -347,6 +371,11 @@ export interface CycleYear {
   // Cut_number) derive from these array lengths.
   grazings?: GrazingPeriod[];
   cuts?: CutEvent[];
+
+  // Fertigation schedule, used when fertilizationOption = 2 (Fertigation). The
+  // .dnd references it by name; the file itself is generated separately and
+  // must be shipped alongside the .dnd on the user's machine.
+  fertigation?: FertigationFile;
 }
 
 export interface Rotation {

@@ -15,6 +15,7 @@ import {
   countCombinations,
   type SweepAxis,
 } from "@/lib/dndc/sweep";
+import { collectFertigationFiles } from "@/lib/dndc/serialize";
 import { downloadSweepZip } from "@/lib/dndc/download";
 import type { ScenarioConfig } from "@/lib/dndc/types";
 
@@ -68,12 +69,18 @@ export default function Page() {
     : { filename: "no file", content: "" };
   const batchList = result.ok ? result.r.batchList : "";
 
+  // Fertigation files referenced by the base scenario (FertilizationOption = 2).
+  const fertigationFiles = useMemo(
+    () => collectFertigationFiles(config),
+    [config],
+  );
+
   const onDownload = async () => {
     if (!result.ok) return;
     setBusy(true);
     setError(null);
     try {
-      await downloadSweepZip(result.r);
+      await downloadSweepZip(result.r, "dndc_sweep.zip", fertigationFiles);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -178,9 +185,18 @@ export default function Page() {
                 </div>
                 <div className='text-xs text-slate-500'>
                   {fileCount} .dnd file{fileCount === 1 ? "" : "s"} plus{" "}
-                  <code className='text-slate-600'>dndc_batch_list.txt</code>,
-                  bundled as a zip.
+                  <code className='text-slate-600'>dndc_batch_list.txt</code>
+                  {fertigationFiles.length > 0
+                    ? ` and ${fertigationFiles.length} fertigation file${fertigationFiles.length === 1 ? "" : "s"}`
+                    : ""}
+                  , bundled as a zip.
                 </div>
+                {fertigationFiles.length > 0 ? (
+                  <div className='mt-1 text-[11px] text-amber-700'>
+                    Place the fertigation file(s) at the same Windows path your
+                    .dnd references, or DNDC will not find them.
+                  </div>
+                ) : null}
               </div>
               <button
                 type='button'

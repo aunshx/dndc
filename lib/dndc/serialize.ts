@@ -6,7 +6,12 @@
 // read from a stored field. That is what keeps a swept config internally
 // consistent no matter how axes rearrange its arrays.
 
-import type { Crop, CycleYear, ScenarioConfig } from "./types";
+import type {
+  Crop,
+  CycleYear,
+  FertigationFile,
+  ScenarioConfig,
+} from "./types";
 
 const EOL = "\r\n";
 const f6 = (n: number) => n.toFixed(6);
@@ -155,6 +160,14 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
     }
   }
   push(`FertilizationOption= ${yr.fertilizationOption}`);
+  // Fertigation (FertilizationOption = 2) points the year at a fertigation file
+  // instead of per-event fertilizer blocks. Emitted only for option 2, so Arrou
+  // (option 0) is unchanged.
+  // TODO(verify): the Fertigation_file label and the fertigation file's own
+  // format are INFERRED from the manual; confirm against a real sample.
+  if (yr.fertilizationOption === 2 && yr.fertigation) {
+    push(`Fertigation_file= ${yr.fertigation.name}`);
+  }
   // TODO(verify): the manure per-event labels (Manure_type / Manure_amount /
   // Manure_CN) and the method column are INFERRED from the manual's page
   // descriptions; confirm against UK_Rothamsted_manure.dnd. Count is derived
@@ -259,4 +272,50 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
     push(`Cut_part= ${cut.cutPart}`);
     push(`Cut_fraction= ${f6(cut.cutFraction)}`);
   }
+}
+
+// Generate a fertigation schedule file (referenced by a year using
+// FertilizationOption = 2). Format per the manual:
+//   line 1            = the file name
+//   each subsequent   = Julian day, irrigated water (cm), then kg N/ha per
+//                       fertilizer in column order (nitrate, ammonium
+//                       bicarbonate, urea, anhydrous ammonia, ammonium nitrate,
+//                       ammonium sulfate, ammonium phosphate)
+// TODO(verify): this layout is INFERRED from the manual and must be confirmed
+// against a real fertigation file.
+export function serializeFertigationFile(f: FertigationFile): string {
+  const L: string[] = [f.name];
+  for (const r of f.rows) {
+    L.push(
+      [
+        r.julianDay,
+        f6(r.water),
+        f6(r.nitrate),
+        f6(r.ammBic),
+        f6(r.urea),
+        f6(r.anh),
+        f6(r.nh4no3),
+        f6(r.nh42so4),
+        f6(r.nh4hpo4),
+      ].join(" "),
+    );
+  }
+  return L.join(EOL) + EOL;
+}
+
+// Collect every fertigation file referenced by a scenario (one per year using
+// FertilizationOption = 2), ready to add to the download bundle. Deduplicated
+// by file name so a shared schedule is only emitted once.
+export function collectFertigationFiles(
+  cfg: ScenarioConfig,
+): { filename: string; content: string }[] {
+  const byName = new Map<string, string>();
+  for (const rot of cfg.rotations) {
+    for (const yr of rot.years) {
+      if (yr.fertilizationOption === 2 && yr.fertigation) {
+        byName.set(yr.fertigation.name, serializeFertigationFile(yr.fertigation));
+      }
+    }
+  }
+  return [...byName].map(([filename, content]) => ({ filename, content }));
 }
