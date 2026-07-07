@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { Accordion, SubSection } from "./Accordion";
 import { FieldGrid, NumberField, SelectField, TextField } from "./Field";
 import { ManagementEditor, type YearUpdater } from "./manage/ManagementEditor";
+import { YearCropSelector } from "./manage/YearCropSelector";
 import { applySoilTexture, SOIL_TEXTURE_PRESETS } from "@/lib/dndc/soilPresets";
 import { applyCropPreset, CROP_PRESETS } from "@/lib/dndc/cropPresets";
-import type { CycleYear, ScenarioConfig } from "@/lib/dndc/types";
+import { newCrop, newCycleYear } from "@/lib/dndc/factories";
+import type { Crop, CycleYear, ScenarioConfig } from "@/lib/dndc/types";
 
 export type ConfigUpdater = (fn: (draft: ScenarioConfig) => void) => void;
 
@@ -24,12 +27,59 @@ export function ScenarioForm({
   config: ScenarioConfig;
   update: ConfigUpdater;
 }) {
-  const year0 = config.rotations[0].years[0];
-  const crop0 = year0.crops[0];
+  const rotation = config.rotations[0];
+  const years = rotation.years;
 
-  // Management edits all target the first year of the first rotation.
+  // Which cycle year and (within it) which crop the Crop/Management sections
+  // edit. Clamped on every render so removing a year/crop never leaves a
+  // dangling index.
+  const [yearIdxRaw, setYearIdx] = useState(0);
+  const [cropIdxRaw, setCropIdx] = useState(0);
+  const yearIdx = Math.min(yearIdxRaw, years.length - 1);
+  const year = years[yearIdx];
+  const cropIdx = Math.min(cropIdxRaw, Math.max(year.crops.length - 1, 0));
+  const crop: Crop | undefined = year.crops[cropIdx];
+
+  // Management edits target the selected cycle year.
   const updateYear: YearUpdater = (fn: (yr: CycleYear) => void) =>
-    update((d) => fn(d.rotations[0].years[0]));
+    update((d) => fn(d.rotations[0].years[yearIdx]));
+
+  // Crop-field edits target the selected crop of the selected year.
+  const updateCrop = (fn: (c: Crop) => void) =>
+    update((d) => {
+      const c = d.rotations[0].years[yearIdx].crops[cropIdx];
+      if (c) fn(c);
+    });
+
+  // Re-sequence yearId / cropId to 1..N so ids stay contiguous (counts are
+  // derived from array length regardless).
+  const addYear = () =>
+    update((d) => {
+      const rot = d.rotations[0];
+      rot.years.push(newCycleYear(rot.years.length + 1));
+      rot.years.forEach((y, i) => (y.yearId = i + 1));
+      rot.totalYears = rot.years.length;
+    });
+  const removeYear = (i: number) =>
+    update((d) => {
+      const rot = d.rotations[0];
+      if (rot.years.length <= 1) return;
+      rot.years.splice(i, 1);
+      rot.years.forEach((y, k) => (y.yearId = k + 1));
+      rot.totalYears = rot.years.length;
+    });
+  const addCrop = () =>
+    update((d) => {
+      const yr = d.rotations[0].years[yearIdx];
+      yr.crops.push(newCrop(yr.crops.length + 1));
+      yr.crops.forEach((c, i) => (c.cropId = i + 1));
+    });
+  const removeCrop = (i: number) =>
+    update((d) => {
+      const yr = d.rotations[0].years[yearIdx];
+      yr.crops.splice(i, 1);
+      yr.crops.forEach((c, k) => (c.cropId = k + 1));
+    });
 
   return (
     <div className="space-y-3">
@@ -238,115 +288,76 @@ export function ScenarioForm({
         </SubSection>
       </Accordion>
 
+      <YearCropSelector
+        yearCount={years.length}
+        yearIdx={yearIdx}
+        onSelectYear={setYearIdx}
+        onAddYear={addYear}
+        onRemoveYear={removeYear}
+        cropCount={year.crops.length}
+        cropIdx={cropIdx}
+        onSelectCrop={setCropIdx}
+        onAddCrop={addCrop}
+        onRemoveCrop={removeCrop}
+      />
+
       <Accordion
         title="Crop"
-        subtitle="Type preset loads physiology; timing/yield editable"
+        subtitle={
+          crop
+            ? `Year ${yearIdx + 1}, crop ${cropIdx + 1} · type preset loads physiology`
+            : `Year ${yearIdx + 1} has no crops`
+        }
       >
-        <SubSection title="Type (coupling: loads default physiology block)">
-          <FieldGrid>
-            <SelectField
-              label="Crop type"
-              value={crop0.cropType}
-              options={CROP_PRESETS.map((p) => ({
-                value: p.code,
-                label: `${p.code} · ${p.name}`,
-              }))}
-              onChange={(v) =>
-                update((d) => {
-                  const c = d.rotations[0].years[0].crops[0];
-                  d.rotations[0].years[0].crops[0] = applyCropPreset(
-                    c,
-                    Number(v),
-                  );
-                })
-              }
-            />
-          </FieldGrid>
-        </SubSection>
+        {crop ? (
+          <>
+            <SubSection title="Type (coupling: loads default physiology block)">
+              <FieldGrid>
+                <SelectField
+                  label="Crop type"
+                  value={crop.cropType}
+                  options={CROP_PRESETS.map((p) => ({
+                    value: p.code,
+                    label: `${p.code} · ${p.name}`,
+                  }))}
+                  onChange={(v) =>
+                    update((d) => {
+                      const yr = d.rotations[0].years[yearIdx];
+                      yr.crops[cropIdx] = applyCropPreset(
+                        yr.crops[cropIdx],
+                        Number(v),
+                      );
+                    })
+                  }
+                />
+              </FieldGrid>
+            </SubSection>
 
-        <SubSection title="Timing & yield">
-          <FieldGrid>
-            <NumberField
-              label="Plant month"
-              value={crop0.plantMonth}
-              step={1}
-              min={1}
-              max={12}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].crops[0].plantMonth = v))
-              }
-            />
-            <NumberField
-              label="Plant day"
-              value={crop0.plantDay}
-              step={1}
-              min={1}
-              max={31}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].crops[0].plantDay = v))
-              }
-            />
-            <NumberField
-              label="Harvest month"
-              value={crop0.harvestMonth}
-              step={1}
-              min={1}
-              max={12}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].crops[0].harvestMonth = v),
-                )
-              }
-            />
-            <NumberField
-              label="Harvest day"
-              value={crop0.harvestDay}
-              step={1}
-              min={1}
-              max={31}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].crops[0].harvestDay = v))
-              }
-            />
-            <NumberField
-              label="Year of harvest"
-              value={crop0.yearOfHarvest}
-              step={1}
-              min={1}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].crops[0].yearOfHarvest = v),
-                )
-              }
-            />
-            <NumberField
-              label="Yield"
-              hint="kg C/ha"
-              value={crop0.yield}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].crops[0].yield = v))
-              }
-            />
-            <NumberField
-              label="Ground residue"
-              hint="0-1, sweepable"
-              value={crop0.groundResidue}
-              min={0}
-              max={1}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].crops[0].groundResidue = v),
-                )
-              }
-            />
-          </FieldGrid>
-        </SubSection>
+            <SubSection title="Timing & yield">
+              <FieldGrid>
+                <NumberField label="Plant month" value={crop.plantMonth} step={1} min={1} max={12} onChange={(v) => updateCrop((c) => void (c.plantMonth = v))} />
+                <NumberField label="Plant day" value={crop.plantDay} step={1} min={1} max={31} onChange={(v) => updateCrop((c) => void (c.plantDay = v))} />
+                <NumberField label="Harvest month" value={crop.harvestMonth} step={1} min={1} max={12} onChange={(v) => updateCrop((c) => void (c.harvestMonth = v))} />
+                <NumberField label="Harvest day" value={crop.harvestDay} step={1} min={1} max={31} onChange={(v) => updateCrop((c) => void (c.harvestDay = v))} />
+                <NumberField label="Year of harvest" value={crop.yearOfHarvest} step={1} min={1} onChange={(v) => updateCrop((c) => void (c.yearOfHarvest = v))} />
+                <NumberField label="Yield" hint="kg C/ha" value={crop.yield} onChange={(v) => updateCrop((c) => void (c.yield = v))} />
+                <NumberField label="Ground residue" hint="0-1, sweepable" value={crop.groundResidue} min={0} max={1} onChange={(v) => updateCrop((c) => void (c.groundResidue = v))} />
+              </FieldGrid>
+            </SubSection>
+          </>
+        ) : (
+          <p className="text-xs text-slate-500">
+            This year has no crops. Use &ldquo;Add crop&rdquo; above to add one,
+            or leave it empty. A year may carry a full management block with
+            zero crops.
+          </p>
+        )}
       </Accordion>
 
       <div className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-        Management (year 1)
+        Management · year {yearIdx + 1}
       </div>
-      <ManagementEditor year={year0} update={updateYear} />
+      <ManagementEditor year={year} update={updateYear} />
     </div>
   );
 }
