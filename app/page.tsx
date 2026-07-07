@@ -252,7 +252,7 @@ export default function Page() {
               <span>Years &amp; crops are all in one file — scroll to see each.</span>
             </div>
 
-            <div className='h-[520px] lg:h-auto lg:min-h-0 lg:flex-1'>
+            <div className='h-[640px] lg:h-auto lg:min-h-[55vh] lg:flex-1'>
               <PreviewPane
                 filename={preview.filename}
                 dndContent={preview.content}
