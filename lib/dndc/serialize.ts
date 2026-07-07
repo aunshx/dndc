@@ -276,6 +276,19 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
     push(`Cut_part= ${cut.cutPart}`);
     push(`Cut_fraction= ${f6(cut.cutFraction)}`);
   }
+
+  // Weeds. Emitted only when a severity or weeding dates are set, so Arrou is
+  // unchanged.
+  // TODO(verify): Weed_severity / Weeding_number / Weeding_date labels are
+  // INFERRED; confirm against UK_Rothamsted_manure.dnd.
+  const weedingDates = yr.weedingDates ?? [];
+  if (yr.weedSeverity != null || weedingDates.length > 0) {
+    push(`Weed_severity= ${yr.weedSeverity ?? 0}`);
+    push(`Weeding_number= ${weedingDates.length}`);
+    for (const w of weedingDates) {
+      push(`Weeding_date= ${w.month} ${w.day}`);
+    }
+  }
 }
 
 // Generate a fertigation schedule file (referenced by a year using

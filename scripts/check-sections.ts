@@ -242,6 +242,23 @@ sectionTests.push(() => {
   check("no maxLAI line emitted (pending verification)", !has(withLimits, "maxLAI") && !/max.?lai/i.test(serialize(withLimits)));
 });
 
+// --- Section 10: Weeds ------------------------------------------------------
+sectionTests.push(() => {
+  console.log("Section 10 (weeds):");
+  const cfg = scenarioWithYear((yr) => {
+    yr.weedSeverity = 2;
+    yr.weedingDates = [
+      { month: 4, day: 20 },
+      { month: 5, day: 25 },
+    ];
+  });
+  check("emits Weed_severity", has(cfg, "Weed_severity= 2"));
+  check("Weeding_number derived from dates (2)", valueOf(cfg, "Weeding_number=") === "2");
+  check("emits Weeding_date rows", has(cfg, "Weeding_date= 4 20") && has(cfg, "Weeding_date= 5 25"));
+  const plain = scenarioWithYear(() => {});
+  check("no weeds omits Weed_severity line", !has(plain, "Weed_severity="));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");

@@ -325,6 +325,20 @@ export interface FertigationFile {
   rows: FertigationRow[];
 }
 
+// Weed severity levels (used by the manual's Rothamsted case study).
+export const WEED_SEVERITY_LEVELS = [
+  { code: 0, label: "None" },
+  { code: 1, label: "Low" },
+  { code: 2, label: "Medium" },
+  { code: 3, label: "High" },
+] as const;
+
+// A weeding (weed-removal) date.
+export interface WeedingDate {
+  month: number;
+  day: number;
+}
+
 // Management lives at the YEAR level of a rotation cycle, NOT inside a crop.
 // A year can have zero crops and still carry a full management block.
 export interface CycleYear {
@@ -383,6 +397,11 @@ export interface CycleYear {
   // .dnd references it by name; the file itself is generated separately and
   // must be shipped alongside the .dnd on the user's machine.
   fertigation?: FertigationFile;
+
+  // Weeds (per the manual's Rothamsted case study): a severity level plus zero
+  // or more weeding dates.
+  weedSeverity?: number; // WEED_SEVERITY_LEVELS code
+  weedingDates?: WeedingDate[];
 }
 
 export interface Rotation {
