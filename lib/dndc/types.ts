@@ -88,6 +88,17 @@ export interface Crop {
   vascularity: number;
 }
 
+// Tillage method codes (DNDC v9.5 User's Guide, input pages 5-11):
+//   1 = no-till (0 cm), 2 = slight (5 cm), 3 = disk/chisel (10 cm),
+//   4 = moldboard (20 cm), 5 = deep (30 cm).
+export const TILLAGE_METHODS = [
+  { code: 1, label: "No-till (0 cm)" },
+  { code: 2, label: "Slight (5 cm)" },
+  { code: 3, label: "Disk/chisel (10 cm)" },
+  { code: 4, label: "Moldboard (20 cm)" },
+  { code: 5, label: "Deep (30 cm)" },
+] as const;
+
 export interface Tillage {
   tillageId: number;
   month: number;
