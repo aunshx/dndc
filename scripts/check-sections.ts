@@ -88,6 +88,22 @@ sectionTests.push(() => {
   check("plain fertilization omits Urease_inhibitor lines", !has(plain, "Urease_inhibitor_efficiency="));
 });
 
+// --- Section 3: Manure -----------------------------------------------------
+sectionTests.push(() => {
+  console.log("Section 3 (manure):");
+  const cfg = scenarioWithYear((yr) => {
+    yr.manures = [
+      { applicationId: 1, month: 4, day: 10, manureType: 1, amount: 2000, cn: 20, method: 1 },
+      { applicationId: 2, month: 9, day: 5, manureType: 8, amount: 500, cn: 8, method: 0 },
+    ];
+  });
+  check("Manure_number derived from array length (2)", valueOf(cfg, "Manure_number=") === "2");
+  check("emits Manure_type for event", has(cfg, "Manure_type= 1"));
+  check("emits Manure_amount", has(cfg, "Manure_amount= 2000.000000"));
+  check("emits Manure_CN", has(cfg, "Manure_CN= 20.000000"));
+  check("second event method column present", has(cfg, "Month/Day/method= 9 5 0"));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");

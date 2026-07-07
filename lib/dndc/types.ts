@@ -168,14 +168,34 @@ export interface Fertilization {
   ureaseInhibitorDuration?: number;
 }
 
+// The ten manure types the manual lists (enum 1-10).
+export const MANURE_TYPES = [
+  { code: 1, label: "Farmyard manure" },
+  { code: 2, label: "Green manure" },
+  { code: 3, label: "Straw" },
+  { code: 4, label: "Slurry (animal waste)" },
+  { code: 5, label: "Compost" },
+  { code: 6, label: "Bean cake" },
+  { code: 7, label: "Human waste" },
+  { code: 8, label: "Poultry waste" },
+  { code: 9, label: "Sewage sludge" },
+  { code: 10, label: "Meat/blood meal" },
+] as const;
+
+// Manure application method.
+export const MANURE_METHODS = [
+  { code: 0, label: "Surface spreading" },
+  { code: 1, label: "Incorporation" },
+] as const;
+
 export interface Manure {
   applicationId: number;
   month: number;
   day: number;
-  manureType: number;
-  amount: number;
-  cn: number;
-  method: number;
+  manureType: number; // MANURE_TYPES code 1-10
+  amount: number; // kg C/ha
+  cn: number; // C/N ratio
+  method: number; // MANURE_METHODS code (0 surface, 1 incorporation)
 }
 
 // Management lives at the YEAR level of a rotation cycle, NOT inside a crop.

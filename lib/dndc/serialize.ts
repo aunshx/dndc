@@ -155,6 +155,10 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
     }
   }
   push(`FertilizationOption= ${yr.fertilizationOption}`);
+  // TODO(verify): the manure per-event labels (Manure_type / Manure_amount /
+  // Manure_CN) and the method column are INFERRED from the manual's page
+  // descriptions; confirm against UK_Rothamsted_manure.dnd. Count is derived
+  // from the array length, so an empty list (Arrou) emits only Manure_number= 0.
   push(`Manure_number= ${yr.manures.length}`);
   for (const m of yr.manures) {
     push(`Manure_ID= ${m.applicationId}`);
