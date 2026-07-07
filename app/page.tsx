@@ -13,9 +13,10 @@ import { getAxisDef } from "@/lib/dndc/sweepAxes";
 import {
   generateSweep,
   countCombinations,
+  sanitizeBaseName,
   type SweepAxis,
 } from "@/lib/dndc/sweep";
-import { collectFertigationFiles } from "@/lib/dndc/serialize";
+import { collectFertigationFiles, serialize } from "@/lib/dndc/serialize";
 import { downloadSweepZip } from "@/lib/dndc/download";
 import type { ScenarioConfig } from "@/lib/dndc/types";
 
@@ -64,10 +65,34 @@ export default function Page() {
     }
   }, [config, sweepAxes, batchBasePath]);
 
-  const preview = result.ok
-    ? result.r.files[0]
-    : { filename: "no file", content: "" };
+  // Always-available serialization of the base scenario, so a broken sweep axis
+  // (e.g. one pointing at a crop that was removed) never blanks the preview.
+  const basePreview = useMemo(() => {
+    try {
+      return {
+        filename: sanitizeBaseName(config.siteName) + ".dnd",
+        content: serialize(config),
+      };
+    } catch {
+      return { filename: "scenario.dnd", content: "" };
+    }
+  }, [config]);
+
+  const preview = result.ok ? result.r.files[0] : basePreview;
   const batchList = result.ok ? result.r.batchList : "";
+
+  // Live structure summary so the year/crop nesting is visible at a glance and
+  // obviously reactive to add/remove.
+  const structure = useMemo(() => {
+    let years = 0;
+    let crops = 0;
+    for (const rot of config.rotations)
+      for (const yr of rot.years) {
+        years++;
+        crops += yr.crops.length;
+      }
+    return { years, crops };
+  }, [config]);
 
   // Fertigation files referenced by the base scenario (FertilizationOption = 2).
   const fertigationFiles = useMemo(
@@ -216,6 +241,15 @@ export default function Page() {
                   </>
                 )}
               </button>
+            </div>
+
+            <div className='flex flex-wrap items-center gap-2 text-[11px] text-slate-500'>
+              <span className='rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600'>
+                {structure.years} year{structure.years === 1 ? "" : "s"} ·{" "}
+                {structure.crops} crop{structure.crops === 1 ? "" : "s"} ·{" "}
+                {fileCount} file{fileCount === 1 ? "" : "s"}
+              </span>
+              <span>Years &amp; crops are all in one file — scroll to see each.</span>
             </div>
 
             <div className='h-[520px] lg:h-auto lg:min-h-0 lg:flex-1'>
