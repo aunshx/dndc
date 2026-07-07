@@ -229,6 +229,32 @@ export interface PlasticApplication {
   endDay: number;
 }
 
+// Flooding water-control modes (manual controls 1-4).
+export const FLOOD_CONTROLS = [
+  { code: 1, label: "Scheduled (explicit events)" },
+  { code: 2, label: "Rainfed (watershed index)" },
+  { code: 3, label: "Observed (water-table file)" },
+  { code: 4, label: "Empirical (6 parameters)" },
+] as const;
+
+// Flooding water-depth regime for a scheduled flood event.
+export const FLOODING_TYPES = [
+  { code: 1, label: "Conventional (~10 cm)" },
+  { code: 2, label: "Marginal (-5 to 5 cm)" },
+] as const;
+
+// A scheduled flood event (Control 1).
+export interface FloodEvent {
+  floodId: number;
+  startMonth: number;
+  startDay: number;
+  endMonth: number;
+  endDay: number;
+  floodingType: number; // FLOODING_TYPES code
+  nReceived: number; // N received with flood water (kg N/ha)
+  leakRate: number; // water leaking rate (mm/day)
+}
+
 // Management lives at the YEAR level of a rotation cycle, NOT inside a crop.
 // A year can have zero crops and still carry a full management block.
 export interface CycleYear {
@@ -264,6 +290,19 @@ export interface CycleYear {
   plasticFilmMethod?: number;
   plasticApplications?: PlasticApplication[];
   coveredFraction?: number;
+
+  // Flooding. floodControl selects the manual's control 1-4. Control 1 uses
+  // floodEvents; Control 2 uses watershedIndex; Control 3 uses the existing
+  // wtFile; Control 4 uses the existing empiricalParameters (documented below).
+  //   empiricalParameters[0] = initial water-table depth
+  //   empiricalParameters[1] = surface inflow fraction
+  //   empiricalParameters[2] = lowest WT ceasing surface outflow
+  //   empiricalParameters[3] = intensity factor for surface outflow
+  //   empiricalParameters[4] = lowest WT ceasing ground outflow
+  //   empiricalParameters[5] = intensity factor for ground outflow
+  floodControl?: number;
+  floodEvents?: FloodEvent[];
+  watershedIndex?: number;
 }
 
 export interface Rotation {

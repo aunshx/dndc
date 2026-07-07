@@ -147,6 +147,31 @@ sectionTests.push(() => {
   check("no applications omits Plastic detail lines", !has(plain, "Plastic_number="));
 });
 
+// --- Section 6: Flooding ----------------------------------------------------
+sectionTests.push(() => {
+  console.log("Section 6 (flooding):");
+  // Control 1: scheduled events.
+  const sched = scenarioWithYear((yr) => {
+    yr.floodControl = 1;
+    yr.floodEvents = [
+      { floodId: 1, startMonth: 5, startDay: 1, endMonth: 8, endDay: 31, floodingType: 1, nReceived: 5, leakRate: 3 },
+    ];
+  });
+  check("Control 1: Flood_number derived from events (1)", valueOf(sched, "Flood_number=") === "1");
+  check("Control 1: emits Flood_type / Flood_N / Flood_leak_rate",
+    has(sched, "Flood_type= 1") && has(sched, "Flood_N= 5.000000") && has(sched, "Flood_leak_rate= 3.000000"));
+  // Control 2: watershed index.
+  const rain = scenarioWithYear((yr) => {
+    yr.floodControl = 2;
+    yr.watershedIndex = 3;
+  });
+  check("Control 2: emits Watershed_index", has(rain, "Watershed_index= 3.000000"));
+  // No flooding => base lines only.
+  const plain = scenarioWithYear(() => {});
+  check("no flooding omits Flood_ID / Watershed_index", !has(plain, "Flood_ID=") && !has(plain, "Watershed_index="));
+  check("base Flood_number still 0 for plain", valueOf(plain, "Flood_number=") === "0");
+});
+
 for (const t of sectionTests) t();
 
 console.log("");

@@ -188,9 +188,29 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
     }
   }
   push(`Ventilation= ${yr.ventilation}`);
-  push(`Flood_number= ${yr.floodNumber}`);
+  // Flooding. The base lines (Flood_number, Leak_type, Water_control,
+  // Leak_rate, Water_gather, WT_file, Empirical_parameters) are always emitted.
+  // Control 1 scheduled events and the Control 2 watershed index add lines only
+  // when present, so Arrou (no flooding) is byte-identical. Control 3 uses
+  // WT_file and Control 4 uses Empirical_parameters (both already emitted).
+  // TODO(verify): Flood event labels (Flood_ID / Flood_start / Flood_end /
+  // Flood_type / Flood_N / Flood_leak_rate) and Watershed_index are INFERRED;
+  // confirm against Texas_Beaumont_CH4.dnd.
+  const floodEvents = yr.floodEvents ?? [];
+  push(`Flood_number= ${floodEvents.length > 0 ? floodEvents.length : yr.floodNumber}`);
+  for (const fe of floodEvents) {
+    push(`Flood_ID= ${fe.floodId}`);
+    push(`Flood_start= ${fe.startMonth} ${fe.startDay}`);
+    push(`Flood_end= ${fe.endMonth} ${fe.endDay}`);
+    push(`Flood_type= ${fe.floodingType}`);
+    push(`Flood_N= ${f6(fe.nReceived)}`);
+    push(`Flood_leak_rate= ${f6(fe.leakRate)}`);
+  }
   push(`Leak_type= ${yr.leakType}`);
   push(`Water_control= ${yr.waterControl}`);
+  if (yr.watershedIndex != null) {
+    push(`Watershed_index= ${f6(yr.watershedIndex)}`);
+  }
   push(`Leak_rate= ${f6(yr.leakRate)}`);
   push(`Water_gather= ${f6(yr.waterGather)}`);
   push(`WT_file= ${yr.wtFile}`);
