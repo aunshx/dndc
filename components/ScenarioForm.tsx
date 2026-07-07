@@ -342,6 +342,7 @@ export function ScenarioForm({
             ? `${getCropPreset(crop.cropType)?.name ?? "Crop"} · pick the type, timing and yield`
             : "Fallow year (no crop)"
         }
+        defaultOpen
       >
         {crop ? (
           <>

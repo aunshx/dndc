@@ -95,7 +95,7 @@ function TillageSection({ year, update }: SectionProps) {
   const list = year.tillages ?? [];
   const ops = listOps(update, (y) => y.tillages, (y, l) => void (y.tillages = l), "tillageId", make.newTillage);
   return (
-    <Accordion title="Tillage" subtitle={`${list.length} event(s)`} defaultOpen>
+    <Accordion title="Tillage" subtitle={`${list.length} event(s)`}>
       <Repeatable count={list.length} addLabel="Add tillage event" onAdd={ops.add} emptyLabel="No tillage events.">
         {list.map((t, i) => (
           <RowShell key={i} title={`Tillage ${i + 1}`} onRemove={() => ops.removeAt(i)}>
@@ -141,7 +141,6 @@ function FertilizationSection({ year, update }: SectionProps) {
     <Accordion
       title="Fertilization"
       subtitle={option === 0 ? `${list.length} event(s)` : option === 1 ? "auto-fertilization" : "fertigation"}
-      defaultOpen
     >
       <div className="mb-3">
         <SelectField
