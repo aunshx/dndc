@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export function PreviewPane({
   filename,
@@ -76,22 +77,27 @@ export function PreviewPane({
       {/* Inline pane keeps its place; hidden visually while the modal is open. */}
       <div className={`h-full ${maximized ? "invisible" : ""}`}>{pane}</div>
 
-      {maximized ? (
-        <div
-          className="fixed inset-0 z-50 flex justify-center bg-slate-900/70 p-3 backdrop-blur-sm sm:p-6"
-          onClick={() => setMaximized(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Maximized .dnd preview"
-        >
-          <div
-            className="h-full w-full max-w-6xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {pane}
-          </div>
-        </div>
-      ) : null}
+      {/* Rendered into <body> so it escapes the sticky column's stacking
+          context and overflow, and covers the whole viewport above the nav. */}
+      {maximized && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[100] flex justify-center bg-slate-900/70 p-3 backdrop-blur-sm sm:p-6"
+              onClick={() => setMaximized(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Maximized .dnd preview"
+            >
+              <div
+                className="h-full w-full max-w-6xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {pane}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }
