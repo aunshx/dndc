@@ -212,12 +212,9 @@ export default function Page() {
           </section>
         </div>
 
-        <footer className='mt-12 border-t border-slate-200/70 pt-5 text-xs leading-relaxed text-slate-400'>
-          DNDC v9.5 <code className='text-slate-500'>.dnd</code> files are
-          regenerated from a typed config on every change, so count blocks are
-          always derived and never hardcoded. Crop physiology and non-loam soil
-          rows are placeholders pending lab verification (see the TODOs in{" "}
-          <code className='text-slate-500'>lib/dndc/</code>).
+        <footer className='mt-12 flex flex-col items-center justify-between gap-2 border-t border-slate-200/70 pt-5 text-xs text-slate-400 sm:flex-row'>
+          <span className='font-medium text-slate-500'>DNDC Studio</span>
+          <span>© 2026 DNDC Studio. All rights reserved.</span>
         </footer>
       </main>
     </div>
