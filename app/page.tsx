@@ -27,7 +27,6 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Immutable config updater passed to the form.
   const update: ConfigUpdater = (fn) =>
     setConfig((prev) => {
       const draft = structuredClone(prev);
@@ -35,7 +34,6 @@ export default function Page() {
       return draft;
     });
 
-  // Convert the editable axis rows into concrete SweepAxis objects.
   const sweepAxes: SweepAxis[] = useMemo(() => {
     return axes
       .map((a) => {
@@ -53,8 +51,6 @@ export default function Page() {
     [sweepAxes],
   );
 
-  // Build the full sweep result (used for the preview and the download). Kept
-  // in a memo so the preview updates live as inputs change.
   const result = useMemo(() => {
     try {
       const r = generateSweep(config, sweepAxes, {
@@ -87,7 +83,6 @@ export default function Page() {
 
   return (
     <div className="min-h-screen">
-      {/* Top navigation */}
       <nav className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
@@ -112,7 +107,6 @@ export default function Page() {
       </nav>
 
       <main className="mx-auto max-w-[1400px] px-4 py-8">
-        {/* Hero header */}
         <header className="mb-8 max-w-3xl">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Generate DNDC input files and parameter sweeps
@@ -129,7 +123,6 @@ export default function Page() {
         </header>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          {/* Left: base scenario form */}
           <section>
             <div className="mb-3 flex items-center justify-between">
               <span className="eyebrow">
@@ -140,7 +133,6 @@ export default function Page() {
             <ScenarioForm config={config} update={update} />
           </section>
 
-          {/* Right: sweep + preview + download */}
           <section className="flex flex-col gap-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="eyebrow">
@@ -172,7 +164,6 @@ export default function Page() {
               </div>
             ) : null}
 
-            {/* Download card */}
             <div className="card flex items-center justify-between gap-4 p-4">
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-slate-800">
@@ -226,10 +217,6 @@ export default function Page() {
     </div>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Small presentational helpers                                               */
-/* -------------------------------------------------------------------------- */
 
 function BrandMark() {
   return (

@@ -64,7 +64,6 @@ export function Accordion({
   );
 }
 
-// A lighter sub-section header used inside an accordion body.
 export function SubSection({
   title,
   children,

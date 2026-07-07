@@ -46,7 +46,6 @@ export function ScenarioForm({
 
   return (
     <div className="space-y-3">
-      {/* ---------------- Site & Climate ---------------- */}
       <Accordion
         title="Site & Climate"
         subtitle="Location, simulation window, and climate driver"
@@ -137,7 +136,6 @@ export function ScenarioForm({
         </SubSection>
       </Accordion>
 
-      {/* ---------------- Soil ---------------- */}
       <Accordion
         title="Soil"
         subtitle="Texture preset drives coupled hydraulic fields"
@@ -253,7 +251,6 @@ export function ScenarioForm({
         </SubSection>
       </Accordion>
 
-      {/* ---------------- Crop ---------------- */}
       <Accordion
         title="Crop"
         subtitle="Type preset loads physiology; timing/yield editable"
@@ -359,7 +356,6 @@ export function ScenarioForm({
         </SubSection>
       </Accordion>
 
-      {/* ---------------- Management ---------------- */}
       <Accordion
         title="Management"
         subtitle="Tillage, fertilization, and irrigation (year-level)"

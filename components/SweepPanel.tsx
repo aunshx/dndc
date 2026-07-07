@@ -2,16 +2,12 @@
 
 import { SWEEP_AXIS_DEFS, getAxisDef } from "@/lib/dndc/sweepAxes";
 
-// One row in the sweep editor: which axis, and the raw comma/space-separated
-// value list the user typed.
 export interface EditableAxis {
   id: number;
   axisKey: string;
   valuesText: string;
 }
 
-// Parse a value list like "80, 120, 160" or "1.3 1.4 1.5" into numbers/strings.
-// Tillage codes stay numeric; everything here is numeric in practice.
 export function parseValues(text: string): (number | string)[] {
   return text
     .split(/[,\s]+/)
@@ -36,7 +32,6 @@ export function SweepPanel({
   onBatchBasePathChange: (v: string) => void;
   fileCount: number;
 }) {
-  // Axis keys already in use, so each can only be added once.
   const usedKeys = new Set(axes.map((a) => a.axisKey));
   const available = SWEEP_AXIS_DEFS.filter((d) => !usedKeys.has(d.key));
 
@@ -88,7 +83,6 @@ export function SweepPanel({
           {axes.map((axis) => {
             const def = getAxisDef(axis.axisKey);
             const count = parseValues(axis.valuesText).length;
-            // Options: this axis's current key plus any not-yet-used keys.
             const options = SWEEP_AXIS_DEFS.filter(
               (d) => d.key === axis.axisKey || !usedKeys.has(d.key),
             );
@@ -172,7 +166,6 @@ export function SweepPanel({
         </div>
       )}
 
-      {/* File count + warning */}
       <div
         className={`rounded-xl border p-3.5 ${
           overLimit
@@ -211,7 +204,6 @@ export function SweepPanel({
         ) : null}
       </div>
 
-      {/* Batch base path */}
       <div>
         <label className="field-label">
           Batch-list base path (Windows, where you will unzip)

@@ -15,7 +15,6 @@ body {
   background-attachment: fixed;
 }
 
-/* Shared building blocks used across the scenario form and panels. */
 @layer components {
   .field-label {
     @apply block text-xs font-medium text-slate-600 mb-1;
@@ -58,7 +57,6 @@ body {
       shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.12)];
   }
 
-  /* Small pill used for status / metadata. */
   .badge {
     @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1
       text-xs font-medium;
