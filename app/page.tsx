@@ -147,7 +147,7 @@ export default function Page() {
             <ScenarioForm config={config} update={update} />
           </section>
 
-          <section className='flex flex-col gap-4'>
+          <section className='flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1'>
             <div className='mb-3 flex items-center justify-between'>
               <span className='eyebrow'>
                 <StepBadge n={2} />
