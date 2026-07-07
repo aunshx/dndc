@@ -140,6 +140,19 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
     push(`Release_rate= ${f6(fz.releaseRate)}`);
     push(`Inhibitor_efficiency= ${f6(fz.inhibitorEfficiency)}`);
     push(`Inhibitor_duration= ${f6(fz.inhibitorDuration)}`);
+    // Controlled-release duration and the separate urease-inhibitor pair are
+    // emitted ONLY when set, so scenarios without them (e.g. Arrou) are
+    // unchanged.
+    // TODO(verify): the label spellings below (Release_duration,
+    // Urease_inhibitor_*) are INFERRED from the manual's field descriptions and
+    // must be confirmed against a real .dnd sample.
+    if (fz.controlledRelease && fz.releaseDuration != null) {
+      push(`Release_duration= ${f6(fz.releaseDuration)}`);
+    }
+    if (fz.ureaseInhibitorEfficiency != null || fz.ureaseInhibitorDuration != null) {
+      push(`Urease_inhibitor_efficiency= ${f6(fz.ureaseInhibitorEfficiency ?? 0)}`);
+      push(`Urease_inhibitor_duration= ${f6(fz.ureaseInhibitorDuration ?? 0)}`);
+    }
   }
   push(`FertilizationOption= ${yr.fertilizationOption}`);
   push(`Manure_number= ${yr.manures.length}`);

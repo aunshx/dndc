@@ -106,6 +106,36 @@ export interface Tillage {
   method: number;
 }
 
+// FertilizationOption: the three application modes the manual describes.
+//   0 = manual application (per-event Fertilization blocks)
+//   1 = auto-fertilization (DNDC adds urea daily to meet the N deficit; no events)
+//   2 = fertigation (year points to a fertigation file; see FertigationFile)
+export enum FertilizationOption {
+  Manual = 0,
+  Auto = 1,
+  Fertigation = 2,
+}
+
+// The seven fertilizer types the manual lists, in column order. Each amount is
+// kg N/ha and maps to the like-named Fertilization field.
+export const FERTILIZER_TYPES = [
+  { key: "nitrate", label: "Nitrate" },
+  { key: "ammBic", label: "Ammonium bicarbonate" },
+  { key: "urea", label: "Urea" },
+  { key: "anh", label: "Anhydrous ammonia" },
+  { key: "nh4no3", label: "Ammonium nitrate (NH4NO3)" },
+  { key: "nh42so4", label: "Ammonium sulfate ((NH4)2SO4)" },
+  { key: "nh4hpo4", label: "Ammonium phosphate (NH4HPO4)" },
+] as const;
+
+// Fertilizer placement: surface (default 0.2 cm) or subsurface injection
+// (default 15 cm). This selects the numeric `depth` value.
+export type FertilizerDepthMode = "surface" | "injection";
+export const FERTILIZER_DEPTH_DEFAULTS: Record<FertilizerDepthMode, number> = {
+  surface: 0.2,
+  injection: 15,
+};
+
 export interface Fertilization {
   fertilizationId: number;
   month: number;
@@ -120,8 +150,22 @@ export interface Fertilization {
   nh42so4: number;
   nh4hpo4: number;
   releaseRate: number;
+  // Existing inhibitor pair = the NITRIFICATION inhibitor (efficiency 0-1,
+  // duration in days). Always serialized (matches the Arrou example).
   inhibitorEfficiency: number;
   inhibitorDuration: number;
+
+  // --- Extensions (optional; omitted => byte-identical to the base format) ---
+  // Placement mode; purely informational, drives the numeric `depth` above.
+  depthMode?: FertilizerDepthMode;
+  // Controlled-release fertilizer: when on, N is released over `releaseDuration`
+  // days. `releaseRate` already models the base rate; this adds the duration.
+  controlledRelease?: boolean;
+  releaseDuration?: number;
+  // Separate UREASE inhibitor (the manual lists nitrification AND urease
+  // inhibitors independently). Efficiency 0-1, duration in days.
+  ureaseInhibitorEfficiency?: number;
+  ureaseInhibitorDuration?: number;
 }
 
 export interface Manure {

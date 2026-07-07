@@ -69,6 +69,25 @@ console.log("Byte-identity guard (Arrou):");
 // --------------------------------------------------------------------------
 export const sectionTests: (() => void)[] = [];
 
+// --- Section 2: Fertilization extensions -----------------------------------
+sectionTests.push(() => {
+  console.log("Section 2 (fertilization extensions):");
+  const cfg = scenarioWithYear((yr) => {
+    const f = yr.fertilizations[0];
+    f.controlledRelease = true;
+    f.releaseDuration = 30;
+    f.ureaseInhibitorEfficiency = 0.6;
+    f.ureaseInhibitorDuration = 14;
+  });
+  check("emits Release_duration when controlled release on", has(cfg, "Release_duration= 30.000000"));
+  check("emits Urease_inhibitor_efficiency", has(cfg, "Urease_inhibitor_efficiency= 0.600000"));
+  check("emits Urease_inhibitor_duration", has(cfg, "Urease_inhibitor_duration= 14.000000"));
+  // A plain fertilization event must NOT emit the extension lines.
+  const plain = scenarioWithYear(() => {});
+  check("plain fertilization omits Release_duration", !has(plain, "Release_duration="));
+  check("plain fertilization omits Urease_inhibitor lines", !has(plain, "Urease_inhibitor_efficiency="));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");
@@ -80,7 +99,4 @@ if (failures === 0) {
   process.exit(1);
 }
 
-// Silence "unused" until the first section test references these helpers.
-void scenarioWithYear;
-void has;
 void valueOf;
