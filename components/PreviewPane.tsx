@@ -58,11 +58,14 @@ export function PreviewPane({
           <button
             type="button"
             onClick={() => setMaximized((m) => !m)}
-            className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-600 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700"
             aria-label={maximized ? "Minimize preview" : "Maximize preview"}
             title={maximized ? "Minimize (Esc)" : "Maximize"}
           >
             {maximized ? <MinimizeIcon /> : <MaximizeIcon />}
+            <span className="hidden sm:inline">
+              {maximized ? "Minimize" : "Maximize"}
+            </span>
           </button>
         </div>
       </div>
