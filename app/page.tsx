@@ -82,32 +82,33 @@ export default function Page() {
   };
 
   return (
-    <div className="min-h-screen">
-      <nav className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
+    <div className='min-h-screen'>
+      <nav className='sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-md'>
+        <div className='mx-auto flex max-w-[1400px] items-center justify-between px-4 py-3'>
+          <div className='flex items-center gap-2.5'>
             <BrandMark />
-            <div className="leading-tight">
-              <div className="text-sm font-bold text-slate-900">DNDC Studio</div>
-              <div className="text-[11px] text-slate-500">
+            <div className='leading-tight'>
+              <div className='text-sm font-bold text-slate-900'>
+                DNDC Studio
+              </div>
+              <div className='text-[11px] text-slate-500'>
                 v9.5 .dnd generator
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="badge border-emerald-200 bg-emerald-50 text-emerald-700">
-              <Dot className="text-emerald-500" />
-              Runs in your browser
+          <div className='flex items-center gap-2'>
+            <span className='badge hidden border-slate-200 bg-slate-50 text-slate-600 sm:inline-flex'>
+              DNDC User Guide
             </span>
-            <span className="badge hidden border-slate-200 bg-slate-50 text-slate-600 sm:inline-flex">
-              Static · no upload
+            <span className='badge hidden border-slate-200 bg-slate-50 text-slate-600 sm:inline-flex'>
+              FALCA
             </span>
           </div>
         </div>
       </nav>
 
-      <main className="mx-auto max-w-[1400px] px-4 py-8">
-        <header className="mb-8 max-w-3xl">
+      <main className='mx-auto max-w-[1400px] px-4 py-8'>
+        {/* <header className="mb-8 max-w-3xl">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Generate DNDC input files and parameter sweeps
           </h1>
@@ -120,12 +121,12 @@ export default function Page() {
             files plus a batch-list. Everything is computed locally; nothing is
             uploaded.
           </p>
-        </header>
+        </header> */}
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className='grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
           <section>
-            <div className="mb-3 flex items-center justify-between">
-              <span className="eyebrow">
+            <div className='mb-3 flex items-center justify-between'>
+              <span className='eyebrow'>
                 <StepBadge n={1} />
                 Base scenario
               </span>
@@ -133,15 +134,15 @@ export default function Page() {
             <ScenarioForm config={config} update={update} />
           </section>
 
-          <section className="flex flex-col gap-4">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="eyebrow">
+          <section className='flex flex-col gap-4'>
+            <div className='mb-3 flex items-center justify-between'>
+              <span className='eyebrow'>
                 <StepBadge n={2} />
                 Sweep &amp; output
               </span>
             </div>
 
-            <div className="card p-5">
+            <div className='card p-5'>
               <SweepPanel
                 axes={axes}
                 onChange={setAxes}
@@ -152,32 +153,32 @@ export default function Page() {
             </div>
 
             {!result.ok ? (
-              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+              <div className='flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700'>
                 <WarnIcon />
                 <span>{result.message}</span>
               </div>
             ) : null}
             {error ? (
-              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+              <div className='flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700'>
                 <WarnIcon />
                 <span>{error}</span>
               </div>
             ) : null}
 
-            <div className="card flex items-center justify-between gap-4 p-4">
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-800">
+            <div className='card flex items-center justify-between gap-4 p-4'>
+              <div className='min-w-0'>
+                <div className='text-sm font-semibold text-slate-800'>
                   Ready to export
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className='text-xs text-slate-500'>
                   {fileCount} .dnd file{fileCount === 1 ? "" : "s"} plus{" "}
-                  <code className="text-slate-600">dndc_batch_list.txt</code>,
+                  <code className='text-slate-600'>dndc_batch_list.txt</code>,
                   bundled as a zip.
                 </div>
               </div>
               <button
-                type="button"
-                className="btn-primary shrink-0"
+                type='button'
+                className='btn-primary shrink-0'
                 onClick={onDownload}
                 disabled={!result.ok || busy}
               >
@@ -195,7 +196,7 @@ export default function Page() {
               </button>
             </div>
 
-            <div className="h-[520px]">
+            <div className='h-[520px]'>
               <PreviewPane
                 filename={preview.filename}
                 dndContent={preview.content}
@@ -205,13 +206,12 @@ export default function Page() {
           </section>
         </div>
 
-        <footer className="mt-12 border-t border-slate-200/70 pt-5 text-xs leading-relaxed text-slate-400">
-          DNDC v9.5{" "}
-          <code className="text-slate-500">.dnd</code> files are regenerated from
-          a typed config on every change, so count blocks are always derived and
-          never hardcoded. Crop physiology and non-loam soil rows are
-          placeholders pending lab verification (see the TODOs in{" "}
-          <code className="text-slate-500">lib/dndc/</code>).
+        <footer className='mt-12 border-t border-slate-200/70 pt-5 text-xs leading-relaxed text-slate-400'>
+          DNDC v9.5 <code className='text-slate-500'>.dnd</code> files are
+          regenerated from a typed config on every change, so count blocks are
+          always derived and never hardcoded. Crop physiology and non-loam soil
+          rows are placeholders pending lab verification (see the TODOs in{" "}
+          <code className='text-slate-500'>lib/dndc/</code>).
         </footer>
       </main>
     </div>
@@ -243,14 +243,6 @@ function StepBadge({ n }: { n: number }) {
     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">
       {n}
     </span>
-  );
-}
-
-function Dot({ className = "" }: { className?: string }) {
-  return (
-    <svg className={`h-2 w-2 ${className}`} viewBox="0 0 8 8" aria-hidden>
-      <circle cx="4" cy="4" r="4" fill="currentColor" />
-    </svg>
   );
 }
 

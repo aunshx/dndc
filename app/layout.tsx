@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "DNDC Studio · .dnd Generator & Sweep Builder",
+  title: "DNDC Studio · dnd Generator & Sweep Builder",
   description:
     "Generate DNDC v9.5 .dnd input files and parameter sweeps entirely in the browser.",
 };
