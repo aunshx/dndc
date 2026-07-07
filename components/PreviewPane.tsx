@@ -78,14 +78,14 @@ export function PreviewPane({
 
       {maximized ? (
         <div
-          className="fixed inset-0 z-50 flex bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex justify-center bg-slate-900/70 p-3 backdrop-blur-sm sm:p-6"
           onClick={() => setMaximized(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Maximized .dnd preview"
         >
           <div
-            className="mx-auto flex h-full w-full max-w-6xl"
+            className="h-full w-full max-w-6xl"
             onClick={(e) => e.stopPropagation()}
           >
             {pane}
