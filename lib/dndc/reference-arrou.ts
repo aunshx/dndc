@@ -47,7 +47,7 @@ const arrouEmptyYearTail = {
   irrigationIndex: 0,
   grazingNumber: 0,
   cutNumber: 0,
-} as const;
+};
 
 export const arrouConfig: ScenarioConfig = {
   siteName: "Arrou9899",
