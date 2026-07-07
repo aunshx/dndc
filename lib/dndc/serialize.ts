@@ -180,7 +180,22 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
       .map((x) => x.toFixed(1))
       .join(" ")}`,
   );
-  push(`Irrigation_number= ${yr.irrigationNumber}`);
+  // Irrigation supports Mode A (index only, the base format) and Mode B
+  // (explicit events). Mode B derives the count from the events array and emits
+  // per-event blocks; when no events are present the output is the base format,
+  // so Arrou (Mode A) is unchanged.
+  // TODO(verify): the event labels (Irrigation_ID / Irrigation_water /
+  // Irrigation_method) are INFERRED; confirm against Honolulu_sugarcane.dnd.
+  const irrEvents = yr.irrigations ?? [];
+  const useIrrEvents = yr.irrigationMode === "events" && irrEvents.length > 0;
+  push(`Irrigation_number= ${useIrrEvents ? irrEvents.length : yr.irrigationNumber}`);
+  if (useIrrEvents) {
+    for (const ir of irrEvents) {
+      push(`Irrigation_ID= ${ir.irrigationId}`);
+      push(`Month/Day/method= ${ir.month} ${ir.day} ${ir.method}`);
+      push(`Irrigation_water= ${f6(ir.amount)}`);
+    }
+  }
   push(`Irrigation_type= ${yr.irrigationType}`);
   push(`Irrigation_Index= ${f6(yr.irrigationIndex)}`);
   push(`Grazing_number= ${yr.grazingNumber}`);

@@ -198,6 +198,22 @@ export interface Manure {
   method: number; // MANURE_METHODS code (0 surface, 1 incorporation)
 }
 
+// Irrigation method codes for event-mode irrigation.
+export const IRRIGATION_METHODS = [
+  { code: 1, label: "Flood" },
+  { code: 2, label: "Sprinkler" },
+  { code: 3, label: "Drip" },
+] as const;
+
+// Event-mode irrigation entry (Mode B). Mode A uses only irrigationIndex.
+export interface IrrigationEvent {
+  irrigationId: number;
+  month: number;
+  day: number;
+  amount: number; // water amount (mm)
+  method: number; // IRRIGATION_METHODS code
+}
+
 // Management lives at the YEAR level of a rotation cycle, NOT inside a crop.
 // A year can have zero crops and still carry a full management block.
 export interface CycleYear {
@@ -221,6 +237,12 @@ export interface CycleYear {
   irrigationIndex: number;
   grazingNumber: number;
   cutNumber: number;
+
+  // --- Section extensions (all optional; absent => base format unchanged) ---
+  // Irrigation Mode A ("index", default) uses irrigationIndex only. Mode B
+  // ("events") drives Irrigation_number from the events array length.
+  irrigationMode?: "index" | "events";
+  irrigations?: IrrigationEvent[];
 }
 
 export interface Rotation {

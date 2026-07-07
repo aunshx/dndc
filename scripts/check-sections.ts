@@ -104,6 +104,30 @@ sectionTests.push(() => {
   check("second event method column present", has(cfg, "Month/Day/method= 9 5 0"));
 });
 
+// --- Section 4: Irrigation two-mode ----------------------------------------
+sectionTests.push(() => {
+  console.log("Section 4 (irrigation):");
+  // Mode B: events drive the count.
+  const evts = scenarioWithYear((yr) => {
+    yr.irrigationMode = "events";
+    yr.irrigations = [
+      { irrigationId: 1, month: 5, day: 1, amount: 25, method: 3 },
+      { irrigationId: 2, month: 6, day: 1, amount: 30, method: 3 },
+      { irrigationId: 3, month: 7, day: 1, amount: 30, method: 3 },
+    ];
+  });
+  check("Mode B: Irrigation_number derived from events (3)", valueOf(evts, "Irrigation_number=") === "3");
+  check("Mode B: emits Irrigation_water", has(evts, "Irrigation_water= 25.000000"));
+  // Mode A (default): index only, count from irrigationNumber.
+  const idx = scenarioWithYear((yr) => {
+    yr.irrigationMode = "index";
+    yr.irrigationNumber = 0;
+    yr.irrigationIndex = 0.5;
+  });
+  check("Mode A: no Irrigation_water lines", !has(idx, "Irrigation_water="));
+  check("Mode A: Irrigation_Index emitted", has(idx, "Irrigation_Index= 0.500000"));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");
