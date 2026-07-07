@@ -259,6 +259,56 @@ sectionTests.push(() => {
   check("no weeds omits Weed_severity line", !has(plain, "Weed_severity="));
 });
 
+// --- Combined: a fully-loaded year (all sections at once) ------------------
+sectionTests.push(() => {
+  console.log("Combined (all sections in one year):");
+  const full = structuredClone(defaultScenario);
+  const yr = full.rotations[0].years[0];
+  yr.tillages = [
+    { tillageId: 1, month: 3, day: 1, method: 3 },
+    { tillageId: 2, month: 10, day: 1, method: 5 },
+  ];
+  yr.fertilizations = [
+    { fertilizationId: 1, month: 3, day: 5, method: 0, depth: 0.2, nitrate: 0, ammBic: 0, urea: 40, anh: 0, nh4no3: 30, nh42so4: 0, nh4hpo4: 0, releaseRate: 1, inhibitorEfficiency: 0, inhibitorDuration: 0 },
+    { fertilizationId: 2, month: 5, day: 5, method: 0, depth: 0.2, nitrate: 0, ammBic: 0, urea: 20, anh: 0, nh4no3: 20, nh42so4: 0, nh4hpo4: 0, releaseRate: 1, inhibitorEfficiency: 0, inhibitorDuration: 0 },
+  ];
+  yr.manures = [{ applicationId: 1, month: 4, day: 1, manureType: 1, amount: 1000, cn: 20, method: 1 }];
+  yr.irrigationMode = "events";
+  yr.irrigations = [
+    { irrigationId: 1, month: 6, day: 1, amount: 20, method: 3 },
+    { irrigationId: 2, month: 7, day: 1, amount: 25, method: 3 },
+  ];
+  yr.plasticFilm = 1;
+  yr.plasticFilmMethod = 2;
+  yr.coveredFraction = 0.8;
+  yr.plasticApplications = [{ applicationId: 1, startMonth: 3, startDay: 1, endMonth: 6, endDay: 30 }];
+  yr.waterControl = 1;
+  yr.floodControl = 1;
+  yr.floodEvents = [{ floodId: 1, startMonth: 6, startDay: 1, endMonth: 9, endDay: 1, floodingType: 1, nReceived: 5, leakRate: 3 }];
+  yr.grazings = [{ grazingId: 1, startMonth: 5, startDay: 1, endMonth: 9, endDay: 30, hoursPerDay: 8, intensity: 2, livestockType: 1 }];
+  yr.cuts = [{ cutId: 1, month: 6, day: 15, cutPart: 2, cutFraction: 0.8 }];
+  yr.weedSeverity = 2;
+  yr.weedingDates = [{ month: 4, day: 20 }, { month: 5, day: 25 }];
+
+  const out = serialize(full).split("\r\n");
+  const v = (label: string) => {
+    const line = out.find((l) => l.startsWith(label));
+    return line ? line.split("=")[1].trim() : undefined;
+  };
+  check("Tillage_number = 2", v("Tillage_number=") === "2");
+  check("Fertil_number = 2", v("Fertil_number=") === "2");
+  check("Manure_number = 1", v("Manure_number=") === "1");
+  check("Irrigation_number = 2 (events)", v("Irrigation_number=") === "2");
+  check("Plastic_number = 1", v("Plastic_number=") === "1");
+  check("Flood_number = 1", v("Flood_number=") === "1");
+  check("Grazing_number = 1", v("Grazing_number=") === "1");
+  check("Cut_number = 1", v("Cut_number=") === "1");
+  check("Weeding_number = 2", v("Weeding_number=") === "2");
+  // Every declared block count equals the number of actual sub-blocks.
+  check("2 fertilization blocks present", out.filter((l) => l.startsWith("fertilization_ID=")).length === 2);
+  check("no empty/NaN tokens in output", !/=\s*NaN|=\s*undefined/.test(serialize(full)));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");

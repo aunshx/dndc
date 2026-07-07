@@ -2,9 +2,10 @@
 
 import { Accordion, SubSection } from "./Accordion";
 import { FieldGrid, NumberField, SelectField, TextField } from "./Field";
+import { ManagementEditor, type YearUpdater } from "./manage/ManagementEditor";
 import { applySoilTexture, SOIL_TEXTURE_PRESETS } from "@/lib/dndc/soilPresets";
 import { applyCropPreset, CROP_PRESETS } from "@/lib/dndc/cropPresets";
-import type { ScenarioConfig } from "@/lib/dndc/types";
+import type { CycleYear, ScenarioConfig } from "@/lib/dndc/types";
 
 export type ConfigUpdater = (fn: (draft: ScenarioConfig) => void) => void;
 
@@ -16,22 +17,6 @@ const LANDUSE_OPTIONS = [
   { value: 5, label: "5 · Wetland" },
 ];
 
-const TILLAGE_OPTIONS = [
-  { value: 1, label: "1 · Shallow (≤10 cm)" },
-  { value: 2, label: "2 · Moderate (~15 cm)" },
-  { value: 3, label: "3 · Medium (~20 cm)" },
-  { value: 4, label: "4 · Deep (~25 cm)" },
-  { value: 5, label: "5 · Plowing (≥30 cm)" },
-];
-
-const IRRIGATION_TYPE_OPTIONS = [
-  { value: 0, label: "0 · None" },
-  { value: 1, label: "1 · Flooding" },
-  { value: 2, label: "2 · Sprinkler" },
-  { value: 3, label: "3 · Furrow" },
-  { value: 4, label: "4 · Drip" },
-];
-
 export function ScenarioForm({
   config,
   update,
@@ -41,8 +26,10 @@ export function ScenarioForm({
 }) {
   const year0 = config.rotations[0].years[0];
   const crop0 = year0.crops[0];
-  const fert0 = year0.fertilizations[0];
-  const till0 = year0.tillages[0];
+
+  // Management edits all target the first year of the first rotation.
+  const updateYear: YearUpdater = (fn: (yr: CycleYear) => void) =>
+    update((d) => fn(d.rotations[0].years[0]));
 
   return (
     <div className="space-y-3">
@@ -356,135 +343,10 @@ export function ScenarioForm({
         </SubSection>
       </Accordion>
 
-      <Accordion
-        title="Management"
-        subtitle="Tillage, fertilization, and irrigation (year-level)"
-      >
-        <SubSection title="Tillage event #1">
-          <FieldGrid>
-            <SelectField
-              label="Method"
-              hint="sweepable"
-              value={till0.method}
-              options={TILLAGE_OPTIONS}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].tillages[0].method = Number(v)),
-                )
-              }
-            />
-            <NumberField
-              label="Month"
-              value={till0.month}
-              step={1}
-              min={1}
-              max={12}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].tillages[0].month = v))
-              }
-            />
-            <NumberField
-              label="Day"
-              value={till0.day}
-              step={1}
-              min={1}
-              max={31}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].tillages[0].day = v))
-              }
-            />
-          </FieldGrid>
-        </SubSection>
-
-        <SubSection title="Fertilization event #1">
-          <FieldGrid>
-            <NumberField
-              label="Month"
-              value={fert0.month}
-              step={1}
-              min={1}
-              max={12}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].fertilizations[0].month = v),
-                )
-              }
-            />
-            <NumberField
-              label="Day"
-              value={fert0.day}
-              step={1}
-              min={1}
-              max={31}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].fertilizations[0].day = v))
-              }
-            />
-            <NumberField
-              label="Depth"
-              hint="m"
-              value={fert0.depth}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].fertilizations[0].depth = v),
-                )
-              }
-            />
-            <NumberField
-              label="NH4NO3-N"
-              hint="kg N/ha, sweepable"
-              value={fert0.nh4no3}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].fertilizations[0].nh4no3 = v),
-                )
-              }
-            />
-            <NumberField
-              label="Urea-N"
-              hint="kg N/ha, sweepable"
-              value={fert0.urea}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].fertilizations[0].urea = v))
-              }
-            />
-          </FieldGrid>
-        </SubSection>
-
-        <SubSection title="Irrigation (year-level)">
-          <FieldGrid>
-            <SelectField
-              label="Type"
-              value={year0.irrigationType}
-              options={IRRIGATION_TYPE_OPTIONS}
-              onChange={(v) =>
-                update(
-                  (d) => void (d.rotations[0].years[0].irrigationType = Number(v)),
-                )
-              }
-            />
-            <NumberField
-              label="Number of events"
-              value={year0.irrigationNumber}
-              step={1}
-              min={0}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].irrigationNumber = v))
-              }
-            />
-            <NumberField
-              label="Irrigation index"
-              hint="0-1, sweepable"
-              value={year0.irrigationIndex}
-              min={0}
-              max={1}
-              onChange={(v) =>
-                update((d) => void (d.rotations[0].years[0].irrigationIndex = v))
-              }
-            />
-          </FieldGrid>
-        </SubSection>
-      </Accordion>
+      <div className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        Management (year 1)
+      </div>
+      <ManagementEditor year={year0} update={updateYear} />
     </div>
   );
 }
