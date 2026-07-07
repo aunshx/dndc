@@ -1,0 +1,171 @@
+// lib/dndc/serialize.ts
+// Regenerates the ENTIRE DNDC v9.5 ".dnd" file from a ScenarioConfig every call.
+//
+// This is the single source of truth for file structure. It never mutates the
+// config, and every count block is derived from an array length here — never
+// read from a stored field. That is what keeps a swept config internally
+// consistent no matter how axes rearrange its arrays.
+
+import type { Crop, CycleYear, ScenarioConfig } from "./types";
+
+const EOL = "\r\n";
+const f6 = (n: number) => n.toFixed(6);
+const f5 = (n: number) => n.toFixed(5);
+const f4 = (n: number) => n.toFixed(4);
+
+export function serialize(cfg: ScenarioConfig): string {
+  const L: string[] = [];
+  const push = (s: string) => L.push(s);
+  const rule = () => push("----------------------------------------");
+
+  push("Input_Parameters:");
+  rule();
+  push(`Site_data: ${cfg.siteName}`);
+  push(`Simulated_Year: ${cfg.simulatedYears}`);
+  push(`Latitude: ${cfg.latitude.toFixed(3)}`);
+  push(`Daily_Record: ${cfg.dailyRecord}`);
+  rule();
+
+  const c = cfg.climate;
+  push("Climate_data:");
+  push(`Climate_Data_Type: ${c.dataType}`);
+  push(`NO3NH4_in_Rainfall ${f4(c.no3nh4InRainfall)}`);
+  push(`NO3_of_Atmosphere ${f4(c.no3Atmosphere)}`);
+  push(`BaseCO2_of_Atmosphere ${f4(c.baseCO2)}`);
+  push(`Climate_file_count= ${c.climateFiles.length}`);
+  for (const cf of c.climateFiles) push(`${cf.index} ${cf.path}`);
+  push(`Climate_file_mode ${c.climateFileMode}`);
+  push(`CO2_increase_rate ${f6(c.co2IncreaseRate)}`);
+  rule();
+
+  const s = cfg.soil;
+  push("Soil_data:");
+  push(`Soil_Texture ${s.texture}`);
+  push(`Landuse_Type ${s.landuseType}`);
+  push(`Density ${f5(s.density)}`);
+  push(`Soil_pH ${f5(s.pH)}`);
+  push(`SOC_at_Surface ${f5(s.socAtSurface)}`);
+  push(`Clay_fraction ${f5(s.clayFraction)}`);
+  push(`BypassFlow ${f5(s.bypassFlow)}`);
+  push(`Litter_SOC ${f5(s.litterSOC)}`);
+  push(`Humads_SOC ${f5(s.humadsSOC)}`);
+  push(`Humus_SOC ${f5(s.humusSOC)}`);
+  push(`Soil_NO3(-)(mgN/kg) ${f5(s.soilNO3)}`);
+  push(`Soil_NH4(+)(mgN/kg) ${f5(s.soilNH4)}`);
+  push(`Moisture ${f5(s.moisture)}`);
+  push(`Temperature ${f5(s.temperature)}`);
+  push(`Field_capacity ${f6(s.fieldCapacity)}`);
+  push(`Wilting_point ${f6(s.wiltingPoint)}`);
+  push(`Hydro_conductivity ${f6(s.hydroConductivity)}`);
+  push(`Soil_porosity ${f6(s.porosity)}`);
+  push(`SOC_profile_A ${f6(s.socProfileA)}`);
+  push(`SOC_profile_B ${f6(s.socProfileB)}`);
+  push(`DC_litter_factor ${f6(s.dcLitterFactor)}`);
+  push(`DC_humads_factor ${f6(s.dcHumadsFactor)}`);
+  push(`DC_humus_factor ${f6(s.dcHumusFactor)}`);
+  push(`Humad_CN ${f6(s.humadCN)}`);
+  push(`Humus_CN ${f6(s.humusCN)}`);
+  push(`Soil_PassiveC ${f6(s.passiveC)}`);
+  push(`Soil_microbial_index ${f6(s.microbialIndex)}`);
+  push(`Highest_WT_depth ${f6(s.highestWTDepth)}`);
+  push(`Depth_WRL_m ${f6(s.depthWRL)}`);
+  push(`Slope ${f6(s.slope)}`);
+  push(`Salinity ${f6(s.salinity)}`);
+  push(`SCS_curve_use ${s.scsCurveUse}`);
+  rule();
+
+  push("Crop_data:");
+  push(`Rotation_Number= ${cfg.rotations.length}`);
+  for (const rot of cfg.rotations) {
+    push(`Rotation_ID= ${rot.rotationId}`);
+    push(`Totalyear= ${rot.totalYears}`);
+    push(`Years_Of_A_Cycle= ${rot.years.length}`);
+    for (const yr of rot.years) {
+      push(`YearID_of_a_cycle= ${yr.yearId}`);
+      push(`Crop_total_Number= ${yr.crops.length}`);
+      for (const cr of yr.crops) serializeCrop(push, cr);
+      serializeManagement(push, yr);
+    }
+  }
+  push(`Crop_model_approach ${cfg.cropModelApproach}`);
+  return L.join(EOL) + EOL;
+}
+
+function serializeCrop(push: (s: string) => void, cr: Crop) {
+  push(`Crop_ID= ${cr.cropId}`);
+  push(`Crop_Type= ${cr.cropType}`);
+  push(`Plant_time= ${cr.plantMonth} ${cr.plantDay}`);
+  push(`Harvest_time= ${cr.harvestMonth} ${cr.harvestDay}`);
+  push(`Year_of_harvest= ${cr.yearOfHarvest}`);
+  push(`Ground_Residue= ${f6(cr.groundResidue)}`);
+  push(`Yield= ${f6(cr.yield)}`);
+  push(`Leaf_fraction= ${f6(cr.leafFraction)}`);
+  push(`Leaf_CN= ${f6(cr.leafCN)}`);
+  push(`Psn_efficiency= ${f6(cr.psnEfficiency)}`);
+  push(`Psn_maximum= ${f6(cr.psnMaximum)}`);
+  push(`Initial_biomass= ${f6(cr.initialBiomass)}`);
+  push(`Cover_crop= ${cr.coverCrop}`);
+  push(`Perennial_crop= ${cr.perennialCrop}`);
+  push(`Grain_fraction= ${f6(cr.grainFraction)}`);
+  push(`Shoot_fraction= ${f6(cr.shootFraction)}`);
+  push(`Root_fraction= ${f6(cr.rootFraction)}`);
+  push(`Grain_CN= ${f6(cr.grainCN)}`);
+  push(`Stem_CN= ${f6(cr.stemCN)}`);
+  push(`Root_CN= ${f6(cr.rootCN)}`);
+  push(`TDD= ${f6(cr.tdd)}`);
+  push(`Water_requirement= ${f6(cr.waterRequirement)}`);
+  push(`Optimum_temp= ${f6(cr.optimumTemp)}`);
+  push(`N_fixation= ${f6(cr.nFixation)}`);
+  push(`Vascularity= ${f6(cr.vascularity)}`);
+}
+
+function serializeManagement(push: (s: string) => void, yr: CycleYear) {
+  push(`Tillage_number= ${yr.tillages.length}`);
+  for (const t of yr.tillages) {
+    push(`Tillage_ID= ${t.tillageId}`);
+    push(`Month/Day/method= ${t.month} ${t.day} ${t.method}`);
+  }
+  push(`Fertil_number= ${yr.fertilizations.length}`);
+  for (const fz of yr.fertilizations) {
+    push(`fertilization_ID= ${fz.fertilizationId}`);
+    push(`Month/Day/method= ${fz.month} ${fz.day} ${fz.method}`);
+    push(`Depth= ${f6(fz.depth)}`);
+    push(`Nitrate= ${f6(fz.nitrate)}`);
+    push(`AmmBic= ${f6(fz.ammBic)}`);
+    push(`Urea= ${f6(fz.urea)}`);
+    push(`Anh= ${f6(fz.anh)}`);
+    push(`NH4NO3= ${f6(fz.nh4no3)}`);
+    push(`NH42SO4= ${f6(fz.nh42so4)}`);
+    push(`NH4HPO4= ${f6(fz.nh4hpo4)}`);
+    push(`Release_rate= ${f6(fz.releaseRate)}`);
+    push(`Inhibitor_efficiency= ${f6(fz.inhibitorEfficiency)}`);
+    push(`Inhibitor_duration= ${f6(fz.inhibitorDuration)}`);
+  }
+  push(`FertilizationOption= ${yr.fertilizationOption}`);
+  push(`Manure_number= ${yr.manures.length}`);
+  for (const m of yr.manures) {
+    push(`Manure_ID= ${m.applicationId}`);
+    push(`Month/Day/method= ${m.month} ${m.day} ${m.method}`);
+    push(`Manure_type= ${m.manureType}`);
+    push(`Manure_amount= ${f6(m.amount)}`);
+    push(`Manure_CN= ${f6(m.cn)}`);
+  }
+  push(`Plastic_film= ${yr.plasticFilm}`);
+  push(`Ventilation= ${yr.ventilation}`);
+  push(`Flood_number= ${yr.floodNumber}`);
+  push(`Leak_type= ${yr.leakType}`);
+  push(`Water_control= ${yr.waterControl}`);
+  push(`Leak_rate= ${f6(yr.leakRate)}`);
+  push(`Water_gather= ${f6(yr.waterGather)}`);
+  push(`WT_file= ${yr.wtFile}`);
+  push(
+    `Empirical_parameters= ${yr.empiricalParameters
+      .map((x) => x.toFixed(1))
+      .join(" ")}`,
+  );
+  push(`Irrigation_number= ${yr.irrigationNumber}`);
+  push(`Irrigation_type= ${yr.irrigationType}`);
+  push(`Irrigation_Index= ${f6(yr.irrigationIndex)}`);
+  push(`Grazing_number= ${yr.grazingNumber}`);
+  push(`Cut_number= ${yr.cutNumber}`);
+}
