@@ -86,6 +86,13 @@ export interface Crop {
   optimumTemp: number;
   nFixation: number;
   vascularity: number;
+
+  // Listed on the manual's crop / Crop Creator pages but NOT explicit lines in
+  // the Arrou example. Optional so existing configs are unaffected.
+  // TODO(verify): confirm whether and where maxLAI / maxHeight serialize into
+  // the .dnd (they are currently carried in the model but not emitted).
+  maxLAI?: number; // maximum leaf area index
+  maxHeight?: number; // maximum canopy height (m)
 }
 
 // Tillage method codes (DNDC v9.5 User's Guide, input pages 5-11):

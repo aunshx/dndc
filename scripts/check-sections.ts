@@ -228,6 +228,20 @@ sectionTests.push(() => {
   check("Arrou has no Fertigation_file line", !serialize(arrouConfig).includes("Fertigation_file="));
 });
 
+// --- Section 9: Crop maxLAI / maxHeight -------------------------------------
+sectionTests.push(() => {
+  console.log("Section 9 (crop maxLAI/maxHeight):");
+  const base = scenarioWithYear(() => {});
+  const withLimits = scenarioWithYear((yr) => {
+    yr.crops[0].maxLAI = 4.2;
+    yr.crops[0].maxHeight = 0.35;
+  });
+  // Deliberately NOT serialized yet (placement unconfirmed): setting them must
+  // not change the .dnd output, and no max-LAI/height line should appear.
+  check("setting maxLAI/maxHeight does not change output", serialize(base) === serialize(withLimits));
+  check("no maxLAI line emitted (pending verification)", !has(withLimits, "maxLAI") && !/max.?lai/i.test(serialize(withLimits)));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");

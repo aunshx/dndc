@@ -122,6 +122,10 @@ function serializeCrop(push: (s: string) => void, cr: Crop) {
   push(`Optimum_temp= ${f6(cr.optimumTemp)}`);
   push(`N_fixation= ${f6(cr.nFixation)}`);
   push(`Vascularity= ${f6(cr.vascularity)}`);
+  // TODO(verify): cr.maxLAI and cr.maxHeight are carried in the model but NOT
+  // emitted here — the Arrou example has no such lines, and their exact .dnd
+  // label/placement is unconfirmed. Add emission once verified against a real
+  // sample (e.g. Honolulu_sugarcane.dnd for perennials).
 }
 
 function serializeManagement(push: (s: string) => void, yr: CycleYear) {

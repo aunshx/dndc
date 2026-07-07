@@ -52,6 +52,9 @@ const strawberryPhysiology: CropPhysiology = {
   optimumTemp: 20,
   nFixation: 1.0,
   vascularity: 1,
+  // TODO(lab): sensible placeholder canopy limits; verify with the lab.
+  maxLAI: 3.0,
+  maxHeight: 0.3,
 };
 
 // A couple of extra common crops so the UI has more than one option. All
