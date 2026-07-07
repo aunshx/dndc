@@ -237,6 +237,26 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
   }
   push(`Irrigation_type= ${yr.irrigationType}`);
   push(`Irrigation_Index= ${f6(yr.irrigationIndex)}`);
-  push(`Grazing_number= ${yr.grazingNumber}`);
-  push(`Cut_number= ${yr.cutNumber}`);
+  // Grazing and cutting. Counts derive from the arrays when present; without
+  // them only Grazing_number/Cut_number are emitted, so Arrou is unchanged.
+  // TODO(verify): Grazing/Cut event labels are INFERRED; confirm against a real
+  // grassland/perennial sample (e.g. Honolulu_sugarcane.dnd for perennials).
+  const grazings = yr.grazings ?? [];
+  push(`Grazing_number= ${grazings.length > 0 ? grazings.length : yr.grazingNumber}`);
+  for (const g of grazings) {
+    push(`Grazing_ID= ${g.grazingId}`);
+    push(`Grazing_start= ${g.startMonth} ${g.startDay}`);
+    push(`Grazing_end= ${g.endMonth} ${g.endDay}`);
+    push(`Grazing_hours= ${f6(g.hoursPerDay)}`);
+    push(`Grazing_intensity= ${f6(g.intensity)}`);
+    push(`Livestock_type= ${g.livestockType}`);
+  }
+  const cuts = yr.cuts ?? [];
+  push(`Cut_number= ${cuts.length > 0 ? cuts.length : yr.cutNumber}`);
+  for (const cut of cuts) {
+    push(`Cut_ID= ${cut.cutId}`);
+    push(`Cut_date= ${cut.month} ${cut.day}`);
+    push(`Cut_part= ${cut.cutPart}`);
+    push(`Cut_fraction= ${f6(cut.cutFraction)}`);
+  }
 }

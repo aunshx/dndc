@@ -172,6 +172,26 @@ sectionTests.push(() => {
   check("base Flood_number still 0 for plain", valueOf(plain, "Flood_number=") === "0");
 });
 
+// --- Section 7: Grazing and cutting ----------------------------------------
+sectionTests.push(() => {
+  console.log("Section 7 (grazing & cutting):");
+  const cfg = scenarioWithYear((yr) => {
+    yr.grazings = [
+      { grazingId: 1, startMonth: 5, startDay: 1, endMonth: 9, endDay: 30, hoursPerDay: 8, intensity: 2, livestockType: 1 },
+    ];
+    yr.cuts = [
+      { cutId: 1, month: 6, day: 15, cutPart: 2, cutFraction: 0.8 },
+      { cutId: 2, month: 8, day: 20, cutPart: 2, cutFraction: 0.8 },
+    ];
+  });
+  check("Grazing_number derived (1)", valueOf(cfg, "Grazing_number=") === "1");
+  check("emits Grazing_intensity / Livestock_type", has(cfg, "Grazing_intensity= 2.000000") && has(cfg, "Livestock_type= 1"));
+  check("Cut_number derived (2)", valueOf(cfg, "Cut_number=") === "2");
+  check("emits Cut_part / Cut_fraction", has(cfg, "Cut_part= 2") && has(cfg, "Cut_fraction= 0.800000"));
+  const plain = scenarioWithYear(() => {});
+  check("plain year omits Grazing_ID / Cut_ID", !has(plain, "Grazing_ID=") && !has(plain, "Cut_ID="));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");

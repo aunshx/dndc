@@ -255,6 +255,45 @@ export interface FloodEvent {
   leakRate: number; // water leaking rate (mm/day)
 }
 
+// Livestock type for grazing periods.
+// TODO(verify): livestock codes are INFERRED; confirm against a real grazing
+// scenario (e.g. a grassland sample).
+export const LIVESTOCK_TYPES = [
+  { code: 1, label: "Cattle" },
+  { code: 2, label: "Sheep" },
+  { code: 3, label: "Goat" },
+  { code: 4, label: "Other" },
+] as const;
+
+// The plant part removed by a grass cut.
+export const CUT_PARTS = [
+  { code: 1, label: "Grain/fruit" },
+  { code: 2, label: "Leaf" },
+  { code: 3, label: "Stem" },
+  { code: 4, label: "Root" },
+] as const;
+
+// A grazing period.
+export interface GrazingPeriod {
+  grazingId: number;
+  startMonth: number;
+  startDay: number;
+  endMonth: number;
+  endDay: number;
+  hoursPerDay: number;
+  intensity: number; // heads/ha
+  livestockType: number; // LIVESTOCK_TYPES code
+}
+
+// A grass-cutting event.
+export interface CutEvent {
+  cutId: number;
+  month: number;
+  day: number;
+  cutPart: number; // CUT_PARTS code
+  cutFraction: number; // 0-1, default 0.8
+}
+
 // Management lives at the YEAR level of a rotation cycle, NOT inside a crop.
 // A year can have zero crops and still carry a full management block.
 export interface CycleYear {
@@ -303,6 +342,11 @@ export interface CycleYear {
   floodControl?: number;
   floodEvents?: FloodEvent[];
   watershedIndex?: number;
+
+  // Grazing periods and grass cuts. When present, the counts (Grazing_number /
+  // Cut_number) derive from these array lengths.
+  grazings?: GrazingPeriod[];
+  cuts?: CutEvent[];
 }
 
 export interface Rotation {
