@@ -74,7 +74,7 @@ export function YearCropSelector({
   onSelectYear,
   onAddYear,
   onRemoveYear,
-  cropCount,
+  cropLabels,
   cropIdx,
   onSelectCrop,
   onAddCrop,
@@ -85,16 +85,30 @@ export function YearCropSelector({
   onSelectYear: (i: number) => void;
   onAddYear: () => void;
   onRemoveYear: (i: number) => void;
-  cropCount: number;
+  cropLabels: string[];
   cropIdx: number;
   onSelectCrop: (i: number) => void;
   onAddCrop: () => void;
   onRemoveCrop: (i: number) => void;
 }) {
+  const single = yearCount === 1 && cropLabels.length <= 1;
   return (
-    <div className="card space-y-3 p-3">
+    <div className="card space-y-3 p-3.5">
       <div>
-        <div className="field-label">Cycle year (management is per-year)</div>
+        <div className="text-sm font-semibold text-slate-800">
+          Rotation structure
+        </div>
+        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+          A rotation runs over one or more <strong>years</strong>. Each year has
+          its own management (tillage, fertilizer, irrigation…) and can grow
+          one, several, or zero <strong>crops</strong>. Pick a year and crop
+          below to edit them.
+          {single ? " Your scenario is a single year with one crop — you can ignore this unless you need more." : ""}
+        </p>
+      </div>
+
+      <div>
+        <div className="field-label">Year to edit</div>
         <Tabs
           items={Array.from({ length: yearCount }, (_, i) => `Year ${i + 1}`)}
           activeIdx={yearIdx}
@@ -105,17 +119,18 @@ export function YearCropSelector({
           onAdd={onAddYear}
         />
       </div>
+
       <div>
         <div className="field-label">
-          Crops in year {yearIdx + 1}
-          {cropCount === 0 ? " (none — a year may have zero crops)" : ""}
+          Crops grown in year {yearIdx + 1}
+          {cropLabels.length === 0 ? " (none — fallow year)" : ""}
         </div>
         <Tabs
-          items={Array.from({ length: cropCount }, (_, i) => `Crop ${i + 1}`)}
+          items={cropLabels}
           activeIdx={cropIdx}
           onSelect={onSelectCrop}
           onRemove={onRemoveCrop}
-          canRemove={cropCount > 0}
+          canRemove={cropLabels.length > 0}
           addLabel="Add crop"
           onAdd={onAddCrop}
         />

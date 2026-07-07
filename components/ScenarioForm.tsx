@@ -6,7 +6,11 @@ import { FieldGrid, NumberField, SelectField, TextField } from "./Field";
 import { ManagementEditor, type YearUpdater } from "./manage/ManagementEditor";
 import { YearCropSelector } from "./manage/YearCropSelector";
 import { applySoilTexture, SOIL_TEXTURE_PRESETS } from "@/lib/dndc/soilPresets";
-import { applyCropPreset, CROP_PRESETS } from "@/lib/dndc/cropPresets";
+import {
+  applyCropPreset,
+  CROP_PRESETS,
+  getCropPreset,
+} from "@/lib/dndc/cropPresets";
 import { newCrop, newCycleYear } from "@/lib/dndc/factories";
 import type { Crop, CycleYear, ScenarioConfig } from "@/lib/dndc/types";
 
@@ -294,7 +298,9 @@ export function ScenarioForm({
         onSelectYear={setYearIdx}
         onAddYear={addYear}
         onRemoveYear={removeYear}
-        cropCount={year.crops.length}
+        cropLabels={year.crops.map(
+          (c, i) => getCropPreset(c.cropType)?.name ?? `Crop ${i + 1}`,
+        )}
         cropIdx={cropIdx}
         onSelectCrop={setCropIdx}
         onAddCrop={addCrop}
