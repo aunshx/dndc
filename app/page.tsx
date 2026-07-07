@@ -172,22 +172,24 @@ export default function Page() {
             <ScenarioForm config={config} update={update} />
           </section>
 
-          <section className='flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:h-[calc(100dvh-6rem)] lg:overflow-hidden'>
-            <div className='mb-3 flex items-center justify-between'>
+          <section className='flex flex-col gap-3 lg:sticky lg:top-20 lg:self-start lg:h-[calc(100dvh-6rem)] lg:overflow-hidden'>
+            <div className='flex items-center justify-between'>
               <span className='eyebrow'>
                 <StepBadge n={2} />
                 Sweep &amp; output
               </span>
             </div>
 
-            <div className='card p-5'>
-              <SweepPanel
-                axes={axes}
-                onChange={setAxes}
-                batchBasePath={batchBasePath}
-                onBatchBasePathChange={setBatchBasePath}
-                fileCount={fileCount}
-              />
+            <div className='lg:min-h-0 lg:max-h-[42vh] lg:overflow-y-auto lg:pr-1'>
+              <div className='card p-5'>
+                <SweepPanel
+                  axes={axes}
+                  onChange={setAxes}
+                  batchBasePath={batchBasePath}
+                  onBatchBasePathChange={setBatchBasePath}
+                  fileCount={fileCount}
+                />
+              </div>
             </div>
 
             {!result.ok ? (
@@ -249,10 +251,10 @@ export default function Page() {
                 {structure.crops} crop{structure.crops === 1 ? "" : "s"} ·{" "}
                 {fileCount} file{fileCount === 1 ? "" : "s"}
               </span>
-              <span>Years &amp; crops are all in one file — scroll to see each.</span>
+              <span>All years &amp; crops live in one file; scroll to see each.</span>
             </div>
 
-            <div className='h-[640px] lg:h-auto lg:min-h-[55vh] lg:flex-1'>
+            <div className='h-[640px] lg:h-auto lg:min-h-0 lg:flex-1'>
               <PreviewPane
                 filename={preview.filename}
                 dndContent={preview.content}
