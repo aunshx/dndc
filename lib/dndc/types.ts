@@ -214,6 +214,21 @@ export interface IrrigationEvent {
   method: number; // IRRIGATION_METHODS code
 }
 
+// Plastic covering method.
+export const PLASTIC_METHODS = [
+  { code: 1, label: "Greenhouse" },
+  { code: 2, label: "Film mulch" },
+] as const;
+
+// A plastic-covering application window.
+export interface PlasticApplication {
+  applicationId: number;
+  startMonth: number;
+  startDay: number;
+  endMonth: number;
+  endDay: number;
+}
+
 // Management lives at the YEAR level of a rotation cycle, NOT inside a crop.
 // A year can have zero crops and still carry a full management block.
 export interface CycleYear {
@@ -243,6 +258,12 @@ export interface CycleYear {
   // ("events") drives Irrigation_number from the events array length.
   irrigationMode?: "index" | "events";
   irrigations?: IrrigationEvent[];
+
+  // Plastic film: method (greenhouse / film mulch), one or more covering
+  // windows, and the covered fraction (0-1, used for film mulch).
+  plasticFilmMethod?: number;
+  plasticApplications?: PlasticApplication[];
+  coveredFraction?: number;
 }
 
 export interface Rotation {

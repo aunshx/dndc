@@ -167,7 +167,26 @@ function serializeManagement(push: (s: string) => void, yr: CycleYear) {
     push(`Manure_amount= ${f6(m.amount)}`);
     push(`Manure_CN= ${f6(m.cn)}`);
   }
+  // Plastic film: the base Plastic_film flag/count and Ventilation are always
+  // emitted (the manual pairs them). Detailed covering windows are emitted only
+  // when present, so Arrou (no plastic) is unchanged.
+  // TODO(verify): Plastic_film_method / Plastic_number / Plastic_start /
+  // Plastic_end / Covered_fraction labels are INFERRED; confirm against a real
+  // sample .dnd file.
   push(`Plastic_film= ${yr.plasticFilm}`);
+  const plasticApps = yr.plasticApplications ?? [];
+  if (plasticApps.length > 0) {
+    push(`Plastic_film_method= ${yr.plasticFilmMethod ?? 2}`);
+    push(`Plastic_number= ${plasticApps.length}`);
+    for (const p of plasticApps) {
+      push(`Plastic_ID= ${p.applicationId}`);
+      push(`Plastic_start= ${p.startMonth} ${p.startDay}`);
+      push(`Plastic_end= ${p.endMonth} ${p.endDay}`);
+    }
+    if (yr.coveredFraction != null) {
+      push(`Covered_fraction= ${f6(yr.coveredFraction)}`);
+    }
+  }
   push(`Ventilation= ${yr.ventilation}`);
   push(`Flood_number= ${yr.floodNumber}`);
   push(`Leak_type= ${yr.leakType}`);

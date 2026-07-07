@@ -128,6 +128,25 @@ sectionTests.push(() => {
   check("Mode A: Irrigation_Index emitted", has(idx, "Irrigation_Index= 0.500000"));
 });
 
+// --- Section 5: Plastic film ------------------------------------------------
+sectionTests.push(() => {
+  console.log("Section 5 (plastic film):");
+  const cfg = scenarioWithYear((yr) => {
+    yr.plasticFilm = 1;
+    yr.plasticFilmMethod = 2;
+    yr.coveredFraction = 0.85;
+    yr.plasticApplications = [
+      { applicationId: 1, startMonth: 3, startDay: 1, endMonth: 6, endDay: 30 },
+    ];
+  });
+  check("Plastic_number derived from applications (1)", valueOf(cfg, "Plastic_number=") === "1");
+  check("emits Plastic_film_method", has(cfg, "Plastic_film_method= 2"));
+  check("emits Plastic_start / Plastic_end", has(cfg, "Plastic_start= 3 1") && has(cfg, "Plastic_end= 6 30"));
+  check("emits Covered_fraction", has(cfg, "Covered_fraction= 0.850000"));
+  const plain = scenarioWithYear(() => {});
+  check("no applications omits Plastic detail lines", !has(plain, "Plastic_number="));
+});
+
 for (const t of sectionTests) t();
 
 console.log("");
