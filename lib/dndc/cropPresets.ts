@@ -4,7 +4,7 @@
 // requirement etc. move together per crop, so we store them as a preset keyed
 // by DNDC crop code.
 //
-// TODO(lab): These physiology values — ESPECIALLY strawberry (code 33) — are
+// TODO(lab): These physiology values, ESPECIALLY strawberry (code 33), are
 // placeholder-but-valid numbers so the generated file is structurally sound out
 // of the box. They MUST be replaced with the lab's real measured parameters
 // before results are trusted.

@@ -4,7 +4,7 @@
 // The whole app is built on ONE principle: the scenario is a fully-typed
 // object, and lib/dndc/serialize.ts regenerates the entire .dnd file from that
 // object every time. Count blocks (Fertil_number, Crop_total_Number, ...) are
-// NEVER stored here as fields — they are derived from array lengths at
+// NEVER stored here as fields; they are derived from array lengths at
 // serialization time. That guarantees a config can never drift out of sync
 // with its own count blocks.
 

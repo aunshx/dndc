@@ -9,7 +9,8 @@
     "lint": "next lint",
     "check:dnd": "tsx scripts/check-arrou.ts",
     "check:sections": "tsx scripts/check-sections.ts",
-    "check": "tsx scripts/check-arrou.ts && tsx scripts/check-sections.ts"
+    "check:sweep": "tsx scripts/check-sweep.ts",
+    "check": "tsx scripts/check-arrou.ts && tsx scripts/check-sections.ts && tsx scripts/check-sweep.ts"
   },
   "dependencies": {
     "file-saver": "^2.0.5",

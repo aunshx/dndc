@@ -1,7 +1,7 @@
 "use client";
 
 // Simple-first rotation control. By default it shows one "Simulate N years"
-// number and (when N > 1) year tabs — one crop per year, no jargon. The
+// number and (when N > 1) year tabs: one crop per year, no jargon. The
 // DNDC-specific power features (multiple crops in a year, and a repeating
 // rotation whose cycle length differs from the run length) live behind an
 // "Advanced" toggle.
@@ -155,7 +155,7 @@ export function RotationControls({
         <div>
           <div className="field-label">
             Crops in year {yearIdx + 1}
-            {cropLabels.length === 0 ? " (fallow — no crop)" : ""}
+            {cropLabels.length === 0 ? " (fallow, no crop)" : ""}
           </div>
           <Tabs
             items={cropLabels}

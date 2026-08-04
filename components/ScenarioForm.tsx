@@ -202,9 +202,9 @@ export function ScenarioForm({
 
       <Accordion
         title="Soil"
-        subtitle="Texture preset drives coupled hydraulic fields"
+        subtitle="Texture drives coupled hydraulic fields; sweepable as one axis"
       >
-        <SubSection title="Texture (coupling: auto-fills clay, FC, WP, porosity, conductivity)">
+        <SubSection title="Texture (coupled bundle: clay, FC, WP, porosity, conductivity)">
           <FieldGrid>
             <SelectField
               label="Soil texture"
@@ -237,7 +237,14 @@ export function ScenarioForm({
           </FieldGrid>
           <p className="mt-2 text-xs text-slate-500">
             Coupled fields below are read-only. Change the texture to update
-            them together.
+            them together. To vary texture across generated files, add the{" "}
+            <strong>Soil texture</strong> sweep axis. It overrides these in
+            every file, so the values here apply only when that axis is off.
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Switching texture here also sets a representative bulk density. The
+            texture sweep axis deliberately does not, so density stays
+            independently sweepable on its own axis.
           </p>
           <div className="mt-2">
             <FieldGrid>
@@ -275,7 +282,7 @@ export function ScenarioForm({
           </div>
         </SubSection>
 
-        <SubSection title="Independent soil parameters (sweep-eligible)">
+        <SubSection title="Independent soil parameters">
           <FieldGrid>
             <NumberField
               label="Bulk density"
