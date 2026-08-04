@@ -4,7 +4,7 @@
 // tillage event, drip irrigation. It is structurally valid out of the box.
 //
 // TODO(lab): the strawberry physiology comes from cropPresets.ts and is
-// placeholder-but-valid — replace with the lab's real strawberry parameters.
+// placeholder-but-valid; replace with the lab's real strawberry parameters.
 
 import { applyCropPreset } from "./cropPresets";
 import { applySoilTexture } from "./soilPresets";

@@ -1,4 +1,4 @@
-// Default factories for each management event. Ids are placeholders — the list
+// Default factories for each management event. Ids are placeholders; the list
 // editor re-sequences them via reindex() on every add/remove. Values are
 // intentionally valid-but-neutral so a freshly added event serializes cleanly.
 

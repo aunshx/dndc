@@ -1,6 +1,6 @@
 // lib/dndc/path.ts
 // Tiny path get/set utility so sweep axes can address deeply nested config
-// fields — including array indices — by string path, e.g.
+// fields, including array indices, by string path, e.g.
 //   "soil.density"
 //   "rotations[0].years[0].fertilizations[0].nh4no3"
 //
@@ -32,7 +32,7 @@ export function getPath(obj: unknown, path: string): unknown {
 }
 
 // Sets a value at `path`, mutating `obj`. Intended to be used on a fresh clone
-// (see sweep.ts) — it never clones internally. Throws if the parent of the
+// (see sweep.ts). It never clones internally. Throws if the parent of the
 // target does not exist, which surfaces a bad axis path early instead of
 // silently creating garbage keys.
 export function setPath(obj: unknown, path: string, value: PathValue): void {

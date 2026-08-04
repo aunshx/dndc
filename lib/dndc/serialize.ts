@@ -2,7 +2,7 @@
 // Regenerates the ENTIRE DNDC v9.5 ".dnd" file from a ScenarioConfig every call.
 //
 // This is the single source of truth for file structure. It never mutates the
-// config, and every count block is derived from an array length here — never
+// config, and every count block is derived from an array length here, never
 // read from a stored field. That is what keeps a swept config internally
 // consistent no matter how axes rearrange its arrays.
 
@@ -123,7 +123,7 @@ function serializeCrop(push: (s: string) => void, cr: Crop) {
   push(`N_fixation= ${f6(cr.nFixation)}`);
   push(`Vascularity= ${f6(cr.vascularity)}`);
   // TODO(verify): cr.maxLAI and cr.maxHeight are carried in the model but NOT
-  // emitted here — the Arrou example has no such lines, and their exact .dnd
+  // emitted here: the Arrou example has no such lines, and their exact .dnd
   // label/placement is unconfirmed. Add emission once verified against a real
   // sample (e.g. Honolulu_sugarcane.dnd for perennials).
 }

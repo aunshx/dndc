@@ -60,7 +60,7 @@ export const SOIL_TEXTURE_PRESETS: SoilTexturePreset[] = [
     density: 1.45,
   },
   {
-    // Reference row from the DNDC v9.5 User's Guide — do not change.
+    // Reference row from the DNDC v9.5 User's Guide. Do not change.
     code: 4,
     name: "Loam",
     clayFraction: 0.19,

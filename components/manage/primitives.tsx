@@ -4,7 +4,7 @@ import { ReactNode, useState } from "react";
 
 // Re-number a list's id field to 1..N after any add/remove so displayed and
 // serialized ids stay contiguous. Counts in the .dnd are derived from array
-// length regardless, so this is purely cosmetic — but it keeps ids sane.
+// length regardless, so this is purely cosmetic, but it keeps ids sane.
 export function reindex<T>(list: T[], idKey: keyof T): T[] {
   return list.map((item, i) => ({ ...item, [idKey]: i + 1 } as T));
 }
