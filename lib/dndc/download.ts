@@ -4,9 +4,10 @@
 
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import type { SweepResult } from "./sweep";
+import { buildManifest, type SweepResult } from "./sweep";
 
 export const BATCH_LIST_FILENAME = "dndc_batch_list.txt";
+export const MANIFEST_FILENAME = "dndc_run_manifest.csv";
 
 // Extra files (beyond the .dnd files and batch-list) to include in the zip,
 // e.g. fertigation schedule files referenced by a fertigation year. Their paths
@@ -26,6 +27,11 @@ export async function downloadSweepZip(
     zip.file(file.filename, file.content);
   }
   zip.file(BATCH_LIST_FILENAME, result.batchList);
+  // Only meaningful once something varied; a lone base file has no parameters
+  // to tabulate.
+  if (result.files.some((f) => f.selections.length > 0)) {
+    zip.file(MANIFEST_FILENAME, buildManifest(result.files));
+  }
   for (const extra of extraFiles) {
     zip.file(extra.filename, extra.content);
   }

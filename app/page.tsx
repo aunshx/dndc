@@ -9,12 +9,13 @@ import {
 } from "@/components/SweepPanel";
 import { PreviewPane } from "@/components/PreviewPane";
 import { defaultScenario } from "@/lib/dndc/defaultScenario";
-import { getAxisDef } from "@/lib/dndc/sweepAxes";
+import { getAxisDef, toSweepAxis } from "@/lib/dndc/sweepAxes";
 import {
   generateSweep,
   countCombinations,
   sanitizeBaseName,
   type SweepAxis,
+  type SweepMode,
 } from "@/lib/dndc/sweep";
 import { collectFertigationFiles, serialize } from "@/lib/dndc/serialize";
 import { downloadSweepZip } from "@/lib/dndc/download";
@@ -25,6 +26,7 @@ export default function Page() {
     structuredClone(defaultScenario),
   );
   const [axes, setAxes] = useState<EditableAxis[]>([]);
+  const [mode, setMode] = useState<SweepMode>("crossed");
   const [batchBasePath, setBatchBasePath] = useState("C:\\Database\\");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,33 +39,40 @@ export default function Page() {
     });
 
   const sweepAxes: SweepAxis[] = useMemo(() => {
-    return axes
-      .map((a) => {
-        const def = getAxisDef(a.axisKey);
-        if (!def) return null;
-        const values = parseValues(a.valuesText);
-        if (values.length === 0) return null;
-        return { key: def.key, path: def.path, values };
-      })
-      .filter((a): a is SweepAxis => a !== null);
+    return axes.flatMap((a) => {
+      const def = getAxisDef(a.axisKey);
+      if (!def) return [];
+      // Returns null when nothing is selected, which drops the axis entirely.
+      const axis = toSweepAxis(def, {
+        values: parseValues(a.valuesText),
+        levelKeys: a.levelKeys,
+      });
+      return axis ? [axis] : [];
+    });
   }, [axes]);
 
   const fileCount = useMemo(
-    () => (sweepAxes.length ? countCombinations(sweepAxes) : 1),
-    [sweepAxes],
+    () => countCombinations(sweepAxes, mode),
+    [sweepAxes, mode],
   );
 
+  // Preview only. `serializeLimit: 1` keeps this cheap on every keystroke. A
+  // 12-texture x 3-N sweep is 36 combinations, and serializing all of them per
+  // character typed would crawl. Filenames and the batch list are still
+  // complete; only files past the first are left without content.
   const result = useMemo(() => {
     try {
       const r = generateSweep(config, sweepAxes, {
         baseName: config.siteName,
         batchBasePath,
+        serializeLimit: 1,
+        mode,
       });
       return { ok: true as const, r };
     } catch (e) {
       return { ok: false as const, message: (e as Error).message };
     }
-  }, [config, sweepAxes, batchBasePath]);
+  }, [config, sweepAxes, batchBasePath, mode]);
 
   // Always-available serialization of the base scenario, so a broken sweep axis
   // (e.g. one pointing at a crop that was removed) never blanks the preview.
@@ -105,7 +114,14 @@ export default function Page() {
     setBusy(true);
     setError(null);
     try {
-      await downloadSweepZip(result.r, "dndc_sweep.zip", fertigationFiles);
+      // Regenerate WITHOUT serializeLimit: the preview's result has content
+      // for the first file only, so zipping it would ship empty .dnd files.
+      const full = generateSweep(config, sweepAxes, {
+        baseName: config.siteName,
+        batchBasePath,
+        mode,
+      });
+      await downloadSweepZip(full, "dndc_sweep.zip", fertigationFiles);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -190,6 +206,8 @@ export default function Page() {
                 <SweepPanel
                   axes={axes}
                   onChange={setAxes}
+                  mode={mode}
+                  onModeChange={setMode}
                   batchBasePath={batchBasePath}
                   onBatchBasePathChange={setBatchBasePath}
                   fileCount={fileCount}
@@ -218,6 +236,14 @@ export default function Page() {
                 <div className='text-xs text-slate-500'>
                   {fileCount} .dnd file{fileCount === 1 ? "" : "s"} plus{" "}
                   <code className='text-slate-600'>dndc_batch_list.txt</code>
+                  {sweepAxes.length > 0 ? (
+                    <>
+                      {" and "}
+                      <code className='text-slate-600'>
+                        dndc_run_manifest.csv
+                      </code>
+                    </>
+                  ) : null}
                   {fertigationFiles.length > 0
                     ? ` and ${fertigationFiles.length} fertigation file${fertigationFiles.length === 1 ? "" : "s"}`
                     : ""}
@@ -256,7 +282,20 @@ export default function Page() {
                 {structure.crops} crop{structure.crops === 1 ? "" : "s"} ·{" "}
                 {fileCount} file{fileCount === 1 ? "" : "s"}
               </span>
-              <span>All years &amp; crops live in one file; scroll to see each.</span>
+              {result.ok && result.r.files[0]?.selections.length ? (
+                <span>
+                  Preview = combination 1 of {fileCount}:{" "}
+                  <strong className='font-medium text-slate-600'>
+                    {result.r.files[0].selections
+                      .map((s) => `${s.key} = ${s.fragment}`)
+                      .join(", ")}
+                  </strong>
+                </span>
+              ) : (
+                <span>
+                  All years &amp; crops live in one file; scroll to see each.
+                </span>
+              )}
             </div>
 
             <div className='h-[640px] lg:h-auto lg:min-h-0 lg:flex-1'>
